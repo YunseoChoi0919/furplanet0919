@@ -85,6 +85,7 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 /* 로그인 안내 팝업: 글자 크기를 하나로 */
 .dialog.notice { padding-top: 20px; font-size: 1.15rem; }
 .dialog.notice .hint, .dialog.notice button { font-size: inherit; }
+.dialog.notice:focus-visible { outline: none; }
 .dialog.notice .hint { color: var(--cream); }
 .dialog.notice button { padding: 10px 14px; }
 
