@@ -6,7 +6,7 @@ import './Splash.css';
 
 export default function Splash() {
   return (
-    <Screen className="splash">
+    <Screen className="splash" nav={false}>
       <Sprinkle />
       <div className="center">
         <Planet />

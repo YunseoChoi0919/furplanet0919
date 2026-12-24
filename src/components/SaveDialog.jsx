@@ -20,7 +20,7 @@ export default function SaveDialog({ user, onClose, onSaved }) {
     setBusy(true);
     try {
       await saveFur({ name: name.trim(), isPublic });
-      onSaved();
+      onSaved(isPublic);
     } catch (error) {
       console.error(error);
       setMessage('저장하지 못했어요. 잠시 후 다시 해 주세요');

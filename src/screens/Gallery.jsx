@@ -3,7 +3,8 @@ import Screen from '../components/Screen.jsx';
 import { getUser, logout } from '../auth.js';
 import { listFurs } from '../furs.js';
 
-export default function Gallery({ onlyMine, onToggle }) {
+// onlyMine이 false면 공개 털뭉치 전체, true(MY)면 내가 만든 것 전부
+export default function Gallery({ onlyMine }) {
   const [furs, setFurs] = useState(null); // null이면 불러오는 중
   const [failed, setFailed] = useState(false);
 
@@ -15,19 +16,17 @@ export default function Gallery({ onlyMine, onToggle }) {
     return () => { alive = false; };
   }, []);
 
-  const list = furs?.filter(f => !onlyMine || f.is_mine) ?? [];
+  const list = furs?.filter(f => onlyMine ? f.is_mine : f.is_public) ?? [];
   const status = failed ? '갤러리를 불러오지 못했어요'
     : !furs ? '털뭉치를 찾는 중…'
     : list.length === 0 ? (onlyMine ? '아직 만든 털뭉치가 없어요' : '아직 털뭉치가 없어요') : '';
 
   return (
-    <Screen>
-      <div className="topbar">
-        <h1>갤러리</h1>
-        <button className={onlyMine ? 'on' : ''} onClick={onToggle}>MY</button>
-        <a className="btn" href="#create">털뭉치 만들기</a>
+    <Screen active={onlyMine ? 'my' : 'gallery'}>
+      <div className="who">
+        <span>{getUser()}님 안녕하세요!</span>
+        <button className="link" onClick={logout}>로그아웃</button>
       </div>
-      <p className="who">접속: {getUser()}</p>
       <div className="grid">
         {status && <div className="empty">{status}</div>}
         {list.map(f => (
@@ -37,7 +36,6 @@ export default function Gallery({ onlyMine, onToggle }) {
           </a>
         ))}
       </div>
-      <button className="link" onClick={logout}>로그아웃</button>
     </Screen>
   );
 }

@@ -14,7 +14,7 @@ export default function Signup() {
     setBusy(false);
   };
   return (
-    <Screen>
+    <Screen nav={false}>
       <div className="center">
         <img className="mini-planet rolling" src="images/fur-ball.png" alt="" />
         <h2>아이디 만들기</h2>

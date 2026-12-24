@@ -41,9 +41,14 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 .message { margin: 0; color: var(--peach); }
 
 /* 갤러리 */
-.screen .topbar { display: flex; align-items: center; gap: 4px; margin: -20px -20px 16px; padding: 10px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; background: rgba(27, 26, 36, .7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.topbar h1 { font-size: 1.5rem; flex: 1; }
-.topbar button.on { color: var(--peach); text-shadow: var(--glow); }
+.screen .topbar { display: flex; gap: 4px; align-items: center; margin: -20px -20px 16px; padding: 10px 12px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 3; background: rgba(27, 26, 36, .7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.topbar a:first-child { margin-right: auto; } /* 갤러리는 왼쪽, 나머지는 오른쪽 */
+.topbar a { position: relative; isolation: isolate; padding: 8px 16px; font-size: 1.2rem; color: var(--cream); text-decoration: none; }
+.topbar a:hover { opacity: .75; }
+/* 눌린(현재) 버튼: 글자 뒤에 번지는 빛 */
+.topbar a::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 999px; background: radial-gradient(ellipse, rgba(217, 165, 150, .75), rgba(179, 169, 196, .35) 55%, transparent 75%); filter: blur(7px); opacity: 0; transition: opacity .25s; }
+.topbar a.on::before, .topbar a:active::before { opacity: 1; }
+.topbar a.on { text-shadow: var(--glow); }
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 .card { display: block; text-decoration: none; color: inherit; border-radius: 20px; background: rgba(255, 246, 236, .06); transition: transform .2s, background .2s; }
 .card:hover { transform: translateY(-4px); background: rgba(255, 246, 236, .11); }
@@ -55,7 +60,8 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 .meta { padding: 0 8px 12px; text-align: center; font-size: 1.1rem; }
 .meta small { display: block; font-size: .85rem; color: var(--lavender); }
 .empty { grid-column: 1/-1; text-align: center; color: var(--lavender); padding: 40px 0; }
-.who { font-size: .9rem; color: var(--lavender); }
+.who { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; font-size: .9rem; color: var(--lavender); }
+.who button { flex-shrink: 0; padding: 4px; font-size: .9rem; }
 
 /* 털뭉치 만들기 */
 .preview { display: grid; place-items: center; margin-bottom: 16px; }
@@ -78,3 +84,8 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 @media (prefers-reduced-motion: reduce) {
   .mini-planet, .mini-planet.rolling { animation: none; }
 }
+
+/* 털뭉치 만들기: 꼬불꼬불 밑줄 */
+.topbar a.make { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M0 3.5 Q3.5 0 7 3.5 T14 3.5' fill='none' stroke='white' stroke-width='1'/%3E%3C/svg%3E") repeat-x left bottom; padding-left: 8px; padding-right: 8px; margin: 0 8px; }
+
+.topbar a:first-child { font-size: 1.7rem; } /* 갤러리 글씨 크기 */

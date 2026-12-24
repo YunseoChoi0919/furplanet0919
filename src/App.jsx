@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { getUser } from './auth.js';
 import Splash from './screens/Splash.jsx';
 import Login from './screens/Login.jsx';
@@ -13,12 +13,14 @@ export const go = name => { location.hash = name; };
 
 export default function App() {
   const hash = useSyncExternalStore(subscribe, getHash);
-  const [onlyMine, setOnlyMine] = useState(false);
   useEffect(() => { scrollTo(0, 0); }, [hash]);
 
   if (hash === 'login') return <Login />;
   if (hash === 'signup') return <Signup />;
-  if (hash === 'gallery' && getUser()) return <Gallery onlyMine={onlyMine} onToggle={() => setOnlyMine(v => !v)} />;
-  if (hash === 'create' && getUser()) return <Create />;
+  if (['gallery', 'my', 'create'].includes(hash)) {
+    if (!getUser()) return <Login />; // 아이디가 있어야 들어갈 수 있음
+    if (hash === 'create') return <Create />;
+    return <Gallery key={hash} onlyMine={hash === 'my'} />;
+  }
   return <Splash />;
 }

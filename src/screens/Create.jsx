@@ -10,12 +10,7 @@ const OPTIONS = ['색', '길이', '무늬'];
 export default function Create() {
   const [saving, setSaving] = useState(false);
   return (
-    <Screen>
-      <div className="topbar">
-        <button onClick={() => go('gallery')}>← 이전으로</button>
-        <h1>털뭉치 만들기</h1>
-      </div>
-
+    <Screen active="create">
       <div className="preview">
         <img src="images/fur-ball.png" alt="새 털뭉치 미리보기" />
       </div>
@@ -30,7 +25,7 @@ export default function Create() {
       </div>
 
       <button className="primary" onClick={() => setSaving(true)}>저장하기</button>
-      {saving && <SaveDialog user={getUser()} onClose={() => setSaving(false)} onSaved={() => go('gallery')} />}
+      {saving && <SaveDialog user={getUser()} onClose={() => setSaving(false)} onSaved={isPublic => go(isPublic ? 'gallery' : 'my')} />}
     </Screen>
   );
 }

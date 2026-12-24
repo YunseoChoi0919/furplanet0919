@@ -14,7 +14,7 @@ export default function Login() {
     setBusy(false);
   };
   return (
-    <Screen>
+    <Screen nav={false}>
       <div className="center">
         <img className="mini-planet" src="images/fur-ball.png" alt="" />
         <h2>내 털뭉치 찾기</h2>
