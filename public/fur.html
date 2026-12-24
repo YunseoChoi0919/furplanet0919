@@ -10,12 +10,26 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
 </head>
 <body>
+  <!-- 앱과 같은 우주 배경과 떠다니는 입자 (src/theme.css, src/effects/Particles.jsx와 같은 모양) -->
+  <div class="space" aria-hidden="true"></div>
+  <script>
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const colors = ['#fff6ec', '#d9a596', '#b3a9c4', '#a3bdb2'];
+    for (let i = 0; i < 28; i++) {
+      const dot = document.createElement('span');
+      const size = 2 + Math.random() ** 2 * 7, duration = rand(9, 20);
+      dot.style.cssText = `left:${rand(0, 100)}%; top:${rand(0, 100)}%; width:${size}px; height:${size}px; background:${colors[Math.floor(rand(0, 4))]}; filter:${size > 6 ? 'blur(1px)' : 'none'}; --alpha:${rand(.12, .45)}; --dx:${rand(-35, 35)}px; --dy:${rand(-55, 25)}px; animation-duration:${duration}s; animation-delay:${-rand(0, duration)}s`;
+      document.querySelector('.space').append(dot);
+    }
+  </script>
   <!-- 앱의 상단 메뉴와 같은 모양 (src/components/NavBar.jsx) -->
   <nav class="topbar">
-    <a href="index.html#gallery">갤러리</a>
+    <a href="index.html#gallery">Galaxy</a>
     <a href="index.html#my">MY</a>
-    <a class="make" href="index.html#create">털뭉치 만들기</a>
+    <a class="make" href="index.html#create">털뭉치 행성 만들기</a>
   </nav>
+  <!-- 앱 화면과 같은 위치에서 위성이 이어 돌도록 (NavBar.jsx와 같은 계산) -->
+  <script>document.querySelector('.topbar').style.setProperty('--orbit', `-${Date.now() % 4000}ms`);</script>
   <script src="fur.js"></script>
 </body>
 </html>

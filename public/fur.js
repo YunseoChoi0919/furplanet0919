@@ -18,7 +18,6 @@ const SHADE_LEVELS = 4;          // 가닥별 밝기 단계 수
 const CLUMP_SIZE = 60;           // 털 뭉치 크기
 
 // ── 색 [R, G, B] ──
-const BG = 25;
 const SKIN_RGB = [209, 184, 184];
 const FUR_ROOT = [208, 190, 160];    // 크림색 털: 뿌리 → 끝
 const FUR_TIP = [253, 247, 233];
@@ -71,6 +70,11 @@ const P = {
 // 반지름 156px일 때를 배율 1로 삼아 길이·굵기·붓 등을 함께 키움 (어느 화면에서도 같은 모양)
 const REF_RADIUS = 156;
 const furScale = () => furRadius / REF_RADIUS;
+
+// 컴퓨터에서도 휴대폰 크기로: 화면 폭은 앱과 같은 최대 480px, 털뭉치 반지름은 휴대폰 크기까지만
+const FRAME_WIDTH = 480;
+const frameWidth = () => Math.min(windowWidth, FRAME_WIDTH);
+const fitRadius = () => Math.min(Math.min(width, height) * P.area, THUMB ? Infinity : REF_RADIUS);
 
 // ── 데이터 ──
 // 가닥 번호: 0 ~ SURFACE_COUNT-1 은 표면털, 그 뒤는 바탕털
@@ -136,8 +140,10 @@ function setup() {
   pixelDensity(1);
   if (THUMB) return setupThumb();
   if (PREVIEW) { randomSeed(1); noiseSeed(1); } // 갤러리 그림과 같은 모양
-  const cnv = createCanvas(windowWidth, windowHeight);
+  const cnv = createCanvas(frameWidth(), windowHeight);
   cnv.style('display', 'block');
+  cnv.style('position', 'relative');  // 배경 위에
+  cnv.style('margin', '0 auto');
   cnv.style('touch-action', 'none');  // 터치로 쓰다듬을 때 페이지가 스크롤되지 않게
   if (!PREVIEW) loadSaved();
   createFur();
@@ -177,6 +183,7 @@ function setupThumb() {
 
 function setupPreview() {
   document.querySelector('.topbar').remove();
+  document.querySelector('.space').remove();
   document.documentElement.style.background = document.body.style.background = 'transparent';
   // 앱에서 사진 무늬를 보내면 바로 입힘
   addEventListener('message', e => {
@@ -197,7 +204,7 @@ function draw() {
     renderFurLayer(surfaceBuckets, false);
     return;
   }
-  if (PREVIEW) clear(); else background(BG);
+  clear(); // 배경은 페이지(css/fur.css)가 그림
   drawSkin();
   const brush = getStroke();
   updateFur(brush);
@@ -208,7 +215,7 @@ function draw() {
 
 // ── 털 만들기 ──
 function createFur() {
-  furRadius = min(width, height) * P.area;
+  furRadius = fitRadius();
   const R = furRadius, left = width / 2 - R, top = height / 2 - R;
 
   // 뭉치 중심점: 격자마다 하나씩, 조금씩 어긋나게
@@ -456,8 +463,8 @@ function drawCursor(x, y) {
 // ── 창 크기가 바뀌면 털도 비율대로 늘이거나 줄임 ──
 function windowResized() {
   const oldW = width, oldH = height, oldR = furRadius;
-  resizeCanvas(windowWidth, windowHeight);
-  furRadius = min(width, height) * P.area;
+  resizeCanvas(frameWidth(), windowHeight);
+  furRadius = fitRadius();
   const ratio = furRadius / oldR;
   ALL_STRANDS.forEach((i) => {
     rootX[i] = width / 2 + (rootX[i] - oldW / 2) * ratio;
