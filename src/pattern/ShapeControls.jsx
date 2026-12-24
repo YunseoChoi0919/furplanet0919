@@ -19,7 +19,6 @@ export default function ShapeControls({ shape, onChange }) {
             onChange={e => onChange({ ...shape, [key]: Number(e.target.value) })} />
         </label>
       ))}
-      <button type="button" className="link" onClick={() => onChange(DEFAULT_SHAPE)}>기본 모양으로</button>
     </div>
   );
 }

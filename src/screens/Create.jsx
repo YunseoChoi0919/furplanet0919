@@ -50,6 +50,8 @@ export default function Create({ editId }) {
   return (
     <Screen active={fur ? 'my' : 'create'}>
       <div className="preview">
+        {/* 털 모양(슬라이더 값)을 기본으로 */}
+        <button type="button" className="reset" onClick={() => setShape(DEFAULT_SHAPE)}>reset</button>
         <PatternPreview pattern={pattern} shape={shape} seed={seed} title="새 털뭉치 미리보기" />
       </div>
 

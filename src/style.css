@@ -134,3 +134,7 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 .screen .home { position: fixed; right: max(14px, calc(50% - 226px)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; padding: 8px 14px; border: 1px solid rgba(255, 246, 236, .28); border-radius: 999px; background: rgba(27, 26, 36, .75); color: #fff6ec; font: 1rem 'Heejoy', sans-serif; text-decoration: none; }
 .screen.has-home { padding-bottom: 76px; } /* 버튼이 내용을 가리지 않게 */
 .need-login { font-size: 1.6rem; line-height: 1.5; word-break: keep-all; }
+
+/* 만들기 화면: 털 행성 우상단의 reset */
+.preview { position: relative; }
+.screen .preview .reset { position: absolute; top: 0; right: 0; z-index: 2; width: auto; min-height: 0; margin: 0; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(27, 26, 36, .6); color: var(--cream); font: inherit; font-size: .95rem; cursor: pointer; }

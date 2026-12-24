@@ -57,8 +57,10 @@ export default function PhotoPattern({ pattern, onChange }) {
 
   // 단색: 사진은 치우고 한 가지 색으로
   const paintSolid = () => {
+    const solid = solidPattern();
+    if (pattern?.palette.length === 1) solid.palette = pattern.palette;   // 이미 한 가지 색이면 그 색 유지
     clear();
-    onChange(solidPattern());
+    onChange(solid);
   };
 
   const drag = e => {
@@ -78,11 +80,14 @@ export default function PhotoPattern({ pattern, onChange }) {
 
   return (
     <div className="pattern">
-      <label className="pattern-file">
-        {photo ? '다른 사진 고르기' : '사진으로 무늬 만들기'}
-        <input ref={fileRef} type="file" accept="image/*" onChange={open} />
-      </label>
-      {pattern?.size !== 1 && <button type="button" className="link" onClick={paintSolid}>단색으로 칠하기</button>}
+      {/* 색을 정하는 두 가지 방법: 같은 모양의 버튼으로 나란히 */}
+      <div className="pattern-choices">
+        <label className="pattern-choice">
+          {photo ? '다른 사진 고르기' : '사진으로 무늬 만들기'}
+          <input ref={fileRef} type="file" accept="image/*" onChange={open} />
+        </label>
+        <button type="button" className="pattern-choice" onClick={paintSolid}>단색으로 칠하기</button>
+      </div>
       {error && <p className="message">{error}</p>}
 
       <div className="pattern-body" hidden={!photo}>

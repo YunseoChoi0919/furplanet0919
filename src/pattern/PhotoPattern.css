@@ -1,7 +1,8 @@
 .pattern { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 8px; }
-.pattern-file { cursor: pointer; padding: 6px 12px; color: var(--cream); text-decoration: underline; text-underline-offset: 5px; }
-.pattern-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.pattern-file:focus-within { outline: 1px solid var(--line); }
+.pattern-choices { display: flex; gap: 10px; width: 100%; }
+.pattern-choice { flex: 1; min-width: 0; min-height: 44px; margin: 0; display: flex; align-items: center; justify-content: center; padding: 8px 6px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 246, 236, .06); color: var(--cream); font: inherit; font-size: 1rem; text-align: center; word-break: keep-all; cursor: pointer; }
+.pattern-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pattern-choice:focus-within { outline: 1px dashed var(--peach); outline-offset: 2px; }
 .pattern-body { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .pattern-body[hidden] { display: none; }
 .pattern-views { display: flex; justify-content: center; gap: 16px; }

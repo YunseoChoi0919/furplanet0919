@@ -21,9 +21,9 @@ $$;
 -- 목록: 공개 털뭉치 + 내 털뭉치.
 -- 아이디가 입장코드라서 남의 owner_id는 절대 돌려주지 않고, 내 것인지(is_mine)만 알려줌
 create function public.list_furs(viewer text)
-returns table (id bigint, name text, is_public boolean, is_mine boolean, settings jsonb)
+returns table (id bigint, name text, is_public boolean, is_mine boolean, settings jsonb, created_at timestamptz)
 language sql security definer set search_path = '' as $$
-  select f.id, f.name, f.is_public, f.owner_id = viewer, f.settings
+  select f.id, f.name, f.is_public, f.owner_id = viewer, f.settings, f.created_at
   from public.furs f
   where f.is_public or f.owner_id = viewer
   order by f.created_at desc

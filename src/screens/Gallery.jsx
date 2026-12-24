@@ -85,7 +85,11 @@ export default function Gallery({ onlyMine }) {
           <div key={f.id} className={`planet-card${f.id % 3 === 0 ? ' ringed' : ''}`}
             style={{ width: `${size / WIDTH * 100}%`, left: `${x / WIDTH * 100}%`, top: `${y / height * 100}%`, '--time': `${time}s`, '--delay': `${delay}s`, '--tilt': `${tilt}deg` }}>
             <a className="open" href={`fur.html?id=${f.id}`}
-              onClick={() => sessionStorage.setItem(`furSettings:${f.id}`, JSON.stringify(f.settings ?? {}))}>
+              onClick={() => {
+                sessionStorage.setItem(`furSettings:${f.id}`, JSON.stringify(f.settings ?? {}));
+                sessionStorage.setItem(`furName:${f.id}`, f.name);
+                sessionStorage.setItem(`furDate:${f.id}`, f.created_at ?? '');
+              }}>
               <div className="thumb"><FurImage settings={f.settings} /></div>
               <div className="meta">{f.name}</div>
             </a>

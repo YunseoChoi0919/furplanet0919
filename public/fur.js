@@ -161,6 +161,9 @@ function setup() {
 // fur.html?id=번호 : 갤러리에서 누를 때 넘겨둔 저장값
 function loadSaved() {
   const id = new URLSearchParams(location.search).get('id');
+  document.querySelector('.fur-name').textContent = sessionStorage.getItem('furName:' + id) ?? '';
+  const made = new Date(sessionStorage.getItem('furDate:' + id) || NaN);   // 만든 날: 2026.12.25
+  if (!isNaN(made)) document.querySelector('.fur-date').textContent = '생성일 ' + [made.getFullYear(), made.getMonth() + 1, made.getDate()].map(n => String(n).padStart(2, '0')).join('.');
   try {
     const saved = JSON.parse(sessionStorage.getItem('furSettings:' + id));
     if (saved) applySettings(saved.pattern, saved.shape, saved.seed);
@@ -192,6 +195,7 @@ function setupPreview() {
   document.querySelector('.topbar').remove();
   document.querySelector('.space').remove();
   document.querySelector('.home').remove();
+  document.querySelector('.fur-title').remove();
   document.documentElement.style.background = document.body.style.background = 'transparent';
   // 앱에서 사진 무늬를 보내면 바로 입힘
   addEventListener('message', e => {
