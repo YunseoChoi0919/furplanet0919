@@ -1,0 +1,9 @@
+@font-face {
+  font-family: 'Heejoy';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611080015@heejoy-thin/heejoy-thin/HEEJOY-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: #191919; }
+canvas { display: block; touch-action: none; }
+#back { position: fixed; top: 10px; left: 10px; z-index: 10; padding: 8px 14px; color: #fff6ec; font: 18px 'Heejoy', sans-serif; text-decoration: none; text-shadow: 0 0 10px rgba(217, 165, 150, .55), 0 0 28px rgba(179, 169, 196, .7); }
+#back:hover { opacity: .7; }

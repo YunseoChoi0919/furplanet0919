@@ -1,0 +1,116 @@
+/* 모든 화면이 함께 쓰는 분위기: 글꼴, 색, 배경, 질감, 입자, 별가루 */
+@import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+@font-face {
+    font-family: 'Heejoy';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611080015@heejoy-thin/heejoy-thin/HEEJOY-Thin.woff2') format('woff2');
+    font-weight: 100;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Heejoy';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611080015@heejoy-thin/heejoy-thin/HEEJOY-ExtraLight.woff2') format('woff2');
+    font-weight: 200;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Heejoy';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611080015@heejoy-thin/heejoy-thin/HEEJOY-Light.woff2') format('woff2');
+    font-weight: 300;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Heejoy';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611080015@heejoy-thin/heejoy-thin/HEEJOY-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Heejoy';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611080015@heejoy-thin/heejoy-thin/HEEJOY-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Heejoy';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611080015@heejoy-thin/heejoy-thin/HEEJOY-SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Heejoy';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611080015@heejoy-thin/heejoy-thin/HEEJOY-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Heejoy';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611080015@heejoy-thin/heejoy-thin/HEEJOY-ExtraBold.woff2') format('woff2');
+    font-weight: 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Heejoy';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611080015@heejoy-thin/heejoy-thin/HEEJOY-Black.woff2') format('woff2');
+    font-weight: 900;
+    font-display: swap;
+}
+
+:root {
+  --cream: #fff6ec;
+  --peach: #d9a596;
+  --mint: #a3bdb2;
+  --lavender: #b3a9c4;
+  --line: rgba(255, 246, 236, .28);
+  --glow: 0 0 10px rgba(217, 165, 150, .55), 0 0 28px rgba(179, 169, 196, .7);
+}
+
+.screen {
+  position: relative;
+  overflow: clip; /* hidden과 달리 갤러리 상단바의 sticky가 유지됨 */
+  /* 밤하늘: 탁한 남회색 바탕에 흐린 보라·청록·장밋빛 */
+  background:
+    radial-gradient(ellipse at 15% 12%, rgba(132, 112, 156, .34), transparent 52%),   /* 왼쪽 위: 흐린 보라 */
+    radial-gradient(ellipse at 92% 48%, rgba(88, 126, 130, .28), transparent 50%),    /* 오른쪽: 흐린 청록 */
+    radial-gradient(ellipse at 18% 92%, rgba(146, 104, 112, .26), transparent 55%),   /* 왼쪽 아래: 흐린 장밋빛 */
+    linear-gradient(165deg, #131219 0%, #1f1d2a 48%, #2a2532 78%, #2e2630 100%);
+}
+/* 내용은 질감과 입자 위에 */
+.screen > :where(:not(.particles, .stardust)) { position: relative; z-index: 1; }
+
+/* 종이 질감 노이즈 (SVG로 만든 무늬를 반복). opacity로 진하기 조절 */
+.screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .28;
+  mix-blend-mode: soft-light;
+}
+
+/* 떠다니는 둥근 입자 (개수와 색은 effects/Particles.jsx) */
+.screen .particles { position: absolute; inset: 0; pointer-events: none; }
+.screen .particles span {
+  position: absolute;
+  border-radius: 50%;
+  opacity: var(--alpha);
+  animation: drift ease-in-out infinite alternate;
+}
+@keyframes drift {
+  50%  { opacity: calc(var(--alpha) * .35); }
+  100% { transform: translate(var(--dx), var(--dy)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen .particles span { animation: none; }
+}
+
+/* 마우스를 따라다니는 별가루 (클릭은 통과) */
+.screen .stardust { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }

@@ -1,0 +1,80 @@
+/* 화면 요소의 모양. 배경과 색 변수는 theme.css */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Heejoy', 'Jua', sans-serif; background: #131219; color: var(--cream); }
+/* 폰 사이즈 프레임: 큰 화면에서도 최대 480px 중앙 정렬 */
+#app { max-width: 480px; min-height: 100vh; margin: 0 auto; position: relative; }
+.screen { display: flex; min-height: 100vh; padding: 20px; flex-direction: column; }
+h1, h2 { font-weight: 400; letter-spacing: .04em; text-shadow: var(--glow); }
+h1 { margin: 0; font-size: 2rem; }
+h2 { margin: 0 0 12px; font-size: 1.8rem; }
+.center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; text-align: center; }
+#planet { width: 100%; max-width: 400px; aspect-ratio: 1; }
+.mini-planet { width: 120px; height: 120px; animation: bob 4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+/* 아이디 만들기 화면: 제자리에서 데굴데굴 */
+.mini-planet.rolling { animation: roll 6s linear infinite; }
+@keyframes roll { to { transform: rotate(360deg); } }
+
+/* 버튼: 글자만. 주요 버튼은 더 크게 */
+button, .btn { font: inherit; font-size: 1.1rem; padding: 10px 14px; border: none; background: none; cursor: pointer; text-align: center; text-decoration: none; color: var(--cream); display: block; transition: transform .1s, opacity .1s; }
+button:hover, .btn:hover { opacity: .7; }
+button:active, .btn:active { transform: translateY(3px); }
+button.primary { font-size: 1.35rem; padding: 16px; }
+.full { width: 100%; }
+.link { opacity: .65; font-size: 1rem; }
+
+/* 입력칸: 꼬불꼬불한 밑줄 (물결 한 칸짜리 SVG를 가로로 반복) */
+input { font: inherit; font-size: 1.15rem; width: 180px; align-self: center; padding: 12px 4px 16px; margin-bottom: 4px; border: none; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5 Q5 0 10 5 T20 5' fill='none' stroke='%23b3a9c4' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x left bottom; color: var(--cream); text-align: center; }
+input::placeholder { color: var(--lavender); opacity: .7; }
+input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5 Q5 0 10 5 T20 5' fill='none' stroke='%23d9a596' stroke-width='1.5'/%3E%3C/svg%3E"); }
+:focus-visible:not(input) { outline: 1px dashed var(--peach); outline-offset: 2px; }
+.stack { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 300px; }
+.stack button.primary { margin-top: -14px; } /* 입력칸에 더 붙이기: 숫자를 키우면 위로 */
+/* 입력칸 옆에 버튼을 두는 배치 */
+.stack.row { flex-direction: row; justify-content: center; align-items: center; gap: 4px; }
+.stack.row input { margin: 0; padding: 8px 4px; background: none; }
+/* 물결선은 입력칸과 GO! 아래까지 한 줄로 */
+.stack.row { width: auto; align-self: center; margin-top: -18px; padding-bottom: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5 Q5 0 10 5 T20 5' fill='none' stroke='%23b3a9c4' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x left bottom; }
+.stack.row:focus-within { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5 Q5 0 10 5 T20 5' fill='none' stroke='%23d9a596' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.stack.row button.primary { margin: 0; padding: 10px 8px; }
+
+.message { margin: 0; color: var(--peach); }
+
+/* 갤러리 */
+.screen .topbar { display: flex; align-items: center; gap: 4px; margin: -20px -20px 16px; padding: 10px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; background: rgba(27, 26, 36, .7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.topbar h1 { font-size: 1.5rem; flex: 1; }
+.topbar button.on { color: var(--peach); text-shadow: var(--glow); }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.card { display: block; text-decoration: none; color: inherit; border-radius: 20px; background: rgba(255, 246, 236, .06); transition: transform .2s, background .2s; }
+.card:hover { transform: translateY(-4px); background: rgba(255, 246, 236, .11); }
+.thumb { aspect-ratio: 1; display: grid; place-items: center; }
+.thumb img { width: 80%; }
+/* 카드마다 털 색을 조금씩 다르게 */
+.card:nth-child(3n+2) .thumb img { filter: hue-rotate(-25deg) saturate(1.2); }
+.card:nth-child(3n) .thumb img { filter: hue-rotate(190deg) saturate(.6); }
+.meta { padding: 0 8px 12px; text-align: center; font-size: 1.1rem; }
+.meta small { display: block; font-size: .85rem; color: var(--lavender); }
+.empty { grid-column: 1/-1; text-align: center; color: var(--lavender); padding: 40px 0; }
+.who { font-size: .9rem; color: var(--lavender); }
+
+/* 털뭉치 만들기 */
+.preview { display: grid; place-items: center; margin-bottom: 16px; }
+.preview img { width: min(70%, 280px); }
+.options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+.option { display: flex; align-items: center; gap: 12px; }
+.option span { width: 3em; }
+.slot { flex: 1; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; color: var(--lavender); }
+
+/* 저장 팝업 */
+.dialog { width: min(88vw, 340px); padding: 24px 20px 12px; border: 1px solid var(--line); border-radius: 24px; background: #252330; color: var(--cream); text-align: center; }
+.dialog::backdrop { background: rgba(10, 9, 14, .65); backdrop-filter: blur(3px); }
+.dialog h2 { overflow-wrap: anywhere; }
+.visibility { display: flex; justify-content: center; gap: 28px; border: none; padding: 0; margin: 12px 0 0; }
+.visibility label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.visibility input { width: auto; margin: 0; padding: 0; background: none; accent-color: var(--peach); }
+.hint { margin: 8px 0; font-size: .9rem; color: var(--lavender); }
+.actions { display: flex; justify-content: center; gap: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-planet, .mini-planet.rolling { animation: none; }
+}

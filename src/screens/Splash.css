@@ -1,0 +1,48 @@
+/* 시작 화면 전용 */
+/* 털 행성은 중앙보다 살짝 위: 아래 칸(1.5fr)을 더 크게 할수록 위로 올라감 */
+.splash .center { position: relative; display: grid; grid-template-columns: 100%; grid-template-rows: 1fr auto 1.5fr; justify-items: center;  }
+.splash #planet { grid-row: 2; }
+/* 제목과 시작하기 버튼 묶음: 행성 아래 */
+.splash .container { grid-row: 3; align-self: start; display: flex; flex-direction: column; align-items: center;  width: 100%;margin-top: -35px; }
+.splash h1:empty, .splash .bubble:empty { display: none; } /* 글자를 비우면 숨김 */
+
+
+/* 둥실 떠 있는 털 행성 */
+.splash #planet {
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float { 50% { transform: translateY(-10px); } }
+
+/* 제목: 글자 뒤에 갈색 그림자 */
+.splash h1 {
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: .04em;
+  color: var(--cream);
+  text-shadow: var(--glow);
+}
+
+.splash button.primary { max-width: 300px; }
+
+/* 움직임 줄이기 설정을 켠 경우 */
+@media (prefers-reduced-motion: reduce) {
+  .splash #planet { animation: none; }
+}
+/* 행성 위를 문지를 때는 화면이 끌려가지 않게 (다른 곳에서는 스크롤 가능) */
+.splash #planet { touch-action: none; }
+
+/* 옅게 흩뿌려져 둥실둥실 떠 있는 별가루 (개수와 진하기는 effects/Sprinkle.jsx) */
+.splash .sprinkle { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.splash .sprinkle span {
+  position: absolute;
+  opacity: var(--alpha);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); /* 네 갈래 별 */
+  animation: hover-dust ease-in-out infinite alternate;
+}
+@keyframes hover-dust {
+  50%  { opacity: calc(var(--alpha) * .4); }
+  100% { transform: translate(var(--sway), var(--lift)) rotate(var(--spin)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash .sprinkle { display: none; }
+}
