@@ -6,7 +6,7 @@ const CONTROLS = [
   ['length', '털 길이', 0.4, 1.4],
   ['curl', '곱슬', 0, 3],
   ['density', '밀도', 0.3, 1.5],   // 최대값은 public/fur.js의 MAX_DENSITY와 같아야 함
-  ['width', '굵기', 0.5, 2],
+  ['width', '털 굵기', 0.5, 2],
 ];
 
 export default function ShapeControls({ shape, onChange }) {

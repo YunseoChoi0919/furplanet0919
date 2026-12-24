@@ -159,3 +159,6 @@ export function recolor(pattern, index, hex) {
   const color = { tip, root: tip.map(v => Math.round(v * shade)) };
   return { ...pattern, palette: pattern.palette.map((c, i) => (i === index ? color : c)) };
 }
+
+// 단색: 1×1 지도에 색 하나 (처음엔 크림색)
+export const solidPattern = () => ({ size: 1, labels: [0], palette: [{ root: [203, 183, 150], tip: [244, 228, 196] }] });

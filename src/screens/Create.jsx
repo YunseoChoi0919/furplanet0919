@@ -52,7 +52,6 @@ export default function Create({ editId }) {
       </div>
 
       <PhotoPattern pattern={pattern} onChange={setPattern} />
-      {fur && pattern && <button type="button" className="link" onClick={() => setPattern(null)}>무늬 빼기</button>}
 
       <ShapeControls shape={shape} onChange={setShape} />
 

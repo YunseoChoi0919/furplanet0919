@@ -1,6 +1,6 @@
 // 사진 올리기 → 위치 맞추기 → 색과 얼룩 지도 보여주기
 import { useEffect, useRef, useState } from 'react';
-import { N, MAX_COLORS, drawPhoto, drawMap, extractPattern, toHex, recolor } from './colorPattern.js';
+import { N, MAX_COLORS, drawPhoto, drawMap, extractPattern, toHex, recolor, solidPattern } from './colorPattern.js';
 import './PhotoPattern.css';
 
 const DETAIL = 52; // 무늬 세밀함: 8~64 중 80% 지점으로 고정
@@ -55,6 +55,12 @@ export default function PhotoPattern({ pattern, onChange }) {
     onChange(null);
   };
 
+  // 단색: 사진은 치우고 한 가지 색으로
+  const paintSolid = () => {
+    clear();
+    onChange(solidPattern());
+  };
+
   const drag = e => {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const ratio = N / e.currentTarget.clientWidth;   // 화면 크기 → 캔버스 128px
@@ -76,6 +82,7 @@ export default function PhotoPattern({ pattern, onChange }) {
         {photo ? '다른 사진 고르기' : '사진으로 무늬 만들기'}
         <input ref={fileRef} type="file" accept="image/*" onChange={open} />
       </label>
+      {pattern?.size !== 1 && <button type="button" className="link" onClick={paintSolid}>단색으로 칠하기</button>}
       {error && <p className="message">{error}</p>}
 
       <div className="pattern-body" hidden={!photo}>
@@ -102,6 +109,7 @@ export default function PhotoPattern({ pattern, onChange }) {
             ))}
           </div>
           <small className="pattern-hint">동그라미를 누르면 색을 바꿀 수 있어요</small>
+          {!photo && <button type="button" className="link" onClick={clear}>{pattern.size === 1 ? '단색 빼기' : '무늬 빼기'}</button>}
         </>
       )}
 
