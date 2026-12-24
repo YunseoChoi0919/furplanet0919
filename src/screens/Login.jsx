@@ -17,7 +17,7 @@ export default function Login() {
     <Screen nav={false}>
       <div className="center">
         <img className="mini-planet" src="images/fur-ball.png" alt="" />
-        <h2>내 털뭉치 찾기</h2>
+        <h2 className="need-login">내 털뭉치를 만들려면<br />로그인이 필요해요.</h2>
         <form className="stack row" onSubmit={submit}>
           <input value={id} onChange={e => setId(e.target.value)} placeholder="아이디 입력" autoComplete="off" required />
           <button className="primary" type="submit" disabled={busy}>GO!</button>

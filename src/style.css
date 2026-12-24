@@ -133,3 +133,4 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 /* 우하단 '처음으로' 버튼. 큰 화면에서도 가운데 480px 틀 안에 */
 .screen .home { position: fixed; right: max(14px, calc(50% - 226px)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; padding: 8px 14px; border: 1px solid rgba(255, 246, 236, .28); border-radius: 999px; background: rgba(27, 26, 36, .75); color: #fff6ec; font: 1rem 'Heejoy', sans-serif; text-decoration: none; }
 .screen.has-home { padding-bottom: 76px; } /* 버튼이 내용을 가리지 않게 */
+.need-login { font-size: 1.6rem; line-height: 1.5; word-break: keep-all; }

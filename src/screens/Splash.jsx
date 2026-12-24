@@ -12,6 +12,7 @@ export default function Splash() {
         <Planet />
         <div className="container">
           <h1>털뭉치 행성</h1>
+          <p className="subtitle">쓰다듬고 싶은 날, 너의 행성으로!</p>
           <button className="primary full" onClick={() => go('login')}>시작하기</button>
         </div>
       </div>
