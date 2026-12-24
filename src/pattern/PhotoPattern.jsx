@@ -1,0 +1,111 @@
+// 사진 올리기 → 위치 맞추기 → 색과 얼룩 지도 보여주기
+import { useEffect, useRef, useState } from 'react';
+import { N, MAX_COLORS, drawPhoto, drawMap, extractPattern } from './colorPattern.js';
+import './PhotoPattern.css';
+
+const DETAIL = 52; // 무늬 세밀함: 8~64 중 80% 지점으로 고정
+
+export default function PhotoPattern({ onChange }) {
+  const photoRef = useRef(null), mapRef = useRef(null), fileRef = useRef(null);
+  const view = useRef({ x: 0, y: 0, zoom: 1 });
+  const [photo, setPhoto] = useState(null);
+  const [zoom, setZoom] = useState(1);
+  const [count, setCount] = useState(4);       // 최대 색 개수
+  const [moved, setMoved] = useState(0);       // 사진을 끌 때마다 증가
+  const [colors, setColors] = useState([]);
+  const [error, setError] = useState('');
+
+  // 값이 바뀌면 사진을 다시 그리고, 잠깐 멈추면 색을 다시 뽑음
+  useEffect(() => {
+    if (!photo) return;
+    view.current.zoom = zoom;
+    drawPhoto(photoRef.current, photo, view.current);
+    const timer = setTimeout(() => {
+      const pattern = extractPattern(photoRef.current, count, DETAIL);
+      drawMap(mapRef.current, pattern);
+      setColors(pattern.palette.map(p => `rgb(${p.tip})`));
+      onChange(pattern);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [photo, zoom, count, moved]);
+
+  const open = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      view.current = { x: 0, y: 0, zoom: 1 };
+      setZoom(1);
+      setError('');
+      setPhoto(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      setError('이 사진은 열 수 없어요. JPG나 PNG로 올려 주세요.');
+    };
+    img.src = url;
+  };
+
+  const clear = () => {
+    fileRef.current.value = '';
+    setPhoto(null);
+    setColors([]);
+    onChange(null);
+  };
+
+  const drag = e => {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const ratio = N / e.currentTarget.clientWidth;   // 화면 크기 → 캔버스 128px
+    view.current.x += e.movementX * ratio;
+    view.current.y += e.movementY * ratio;
+    setMoved(m => m + 1);
+  };
+
+  const slider = (label, value, set, min, max, step) => (
+    <label className="pattern-slider">
+      <span>{label}</span>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={e => set(Number(e.target.value))} />
+    </label>
+  );
+
+  return (
+    <div className="pattern">
+      <label className="pattern-file">
+        {photo ? '다른 사진 고르기' : '사진으로 무늬 만들기'}
+        <input ref={fileRef} type="file" accept="image/*" onChange={open} />
+      </label>
+      {error && <p className="message">{error}</p>}
+
+      <div className="pattern-body" hidden={!photo}>
+        <div className="pattern-views">
+          <figure>
+            <canvas ref={photoRef} className="pattern-photo" width={N} height={N}
+              onPointerDown={e => e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={drag} />
+            <figcaption>끌어서 위치 맞추기</figcaption>
+          </figure>
+          <figure>
+            <canvas ref={mapRef} width={N} height={N} />
+            <figcaption>얼룩 지도</figcaption>
+          </figure>
+        </div>
+        <div className="pattern-colors">
+          {colors.map((color, i) => <span key={i} style={{ background: color }} />)}
+        </div>
+        {slider('사진 확대', zoom, setZoom, 1, 5, 0.05)}
+        <div className="pattern-slider">
+          <span>색 개수</span>
+          <div className="pattern-stepper">
+            <output aria-live="polite">{count}</output>
+            <div>
+              <button type="button" aria-label="색 늘리기" disabled={count >= MAX_COLORS} onClick={() => setCount(count + 1)}>▲</button>
+              <button type="button" aria-label="색 줄이기" disabled={count <= 1} onClick={() => setCount(count - 1)}>▼</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" className="link" onClick={clear}>사진 지우기</button>
+      </div>
+    </div>
+  );
+}

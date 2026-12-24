@@ -1,19 +1,24 @@
 import { useState } from 'react';
 import Screen from '../components/Screen.jsx';
 import SaveDialog from '../components/SaveDialog.jsx';
+import PhotoPattern from '../pattern/PhotoPattern.jsx';
+import PatternPreview from '../pattern/PatternPreview.jsx';
 import { getUser } from '../auth.js';
 import { go } from '../App.jsx';
 
-// 새 털뭉치 만들기 (와이어프레임: 세부 조정은 아직 없음)
-const OPTIONS = ['색', '길이', '무늬'];
+// 새 털뭉치 만들기. 색·무늬는 사진에서 뽑고(src/pattern/), 길이는 아직 준비 중
+const OPTIONS = ['길이'];
 
 export default function Create() {
   const [saving, setSaving] = useState(false);
+  const [pattern, setPattern] = useState(null);
   return (
     <Screen active="create">
       <div className="preview">
-        <img src="images/fur-ball.png" alt="새 털뭉치 미리보기" />
+        <PatternPreview pattern={pattern} title="새 털뭉치 미리보기" />
       </div>
+
+      <PhotoPattern onChange={setPattern} />
 
       <div className="options">
         {OPTIONS.map(label => (

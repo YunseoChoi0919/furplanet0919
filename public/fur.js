@@ -94,23 +94,69 @@ let clumps = [];
 let surfaceBuckets = [], underBuckets = [];
 
 const PAT_W = 512, PAT_H = 384;
+// 사진에서 뽑은 무늬 { size, labels, palette } (src/pattern/colorPattern.js가 만듦). 없으면 기본 무늬
+let photoPattern = null;
+const COLOR_SLOTS = 5;           // 무늬에 쓸 수 있는 색의 수
+
 let patMask = null;              // SVG에서 만든 무늬 마스크 (1 = 칠해진 영역)
 
 let flowT = 0;
 let wheelDX = 0, wheelDY = 0;
 let showCursor = true;
 
+// fur.html?thumb : 갤러리 카드용 정지 그림 (바람·쓰다듬기 없음, 투명 배경)
+const THUMB = new URLSearchParams(location.search).has('thumb');
+const THUMB_SIZE = 400;
+// fur.html?preview : 만들기 화면에 끼워 넣는 모드 (쓰다듬기 가능, 투명 배경, 메뉴 없음)
+const PREVIEW = new URLSearchParams(location.search).has('preview');
+
 function setup() {
   pixelDensity(1);
+  if (THUMB) return setupThumb();
+  if (PREVIEW) { randomSeed(1); noiseSeed(1); } // 갤러리 그림과 같은 모양
   const cnv = createCanvas(windowWidth, windowHeight);
   cnv.style('display', 'block');
   cnv.style('touch-action', 'none');  // 터치로 쓰다듬을 때 페이지가 스크롤되지 않게
   createFur();
   loadPatternSvg();
+  if (PREVIEW) setupPreview();
+}
+
+// 한 번만 그려서 부모 화면(앱)에 이미지로 보냄
+function setupThumb() {
+  noLoop();
+  P.wind = 0;
+  randomSeed(1); noiseSeed(1); // 그릴 때마다 같은 모양
+  createCanvas(THUMB_SIZE, THUMB_SIZE);
+  createFur();
+  loadPatternSvg().then(() => {
+    redraw();
+    parent.postMessage({ type: 'fur-thumb', url: drawingContext.canvas.toDataURL('image/png') }, location.origin);
+  });
+}
+
+function setupPreview() {
+  document.querySelector('.topbar').remove();
+  document.documentElement.style.background = document.body.style.background = 'transparent';
+  // 앱에서 사진 무늬를 보내면 바로 입힘
+  addEventListener('message', e => {
+    if (e.source !== parent || e.origin !== location.origin || e.data?.type !== 'fur-pattern') return;
+    photoPattern = e.data.pattern;
+    assignPattern();
+  });
+  parent.postMessage({ type: 'fur-ready' }, location.origin);
 }
 
 function draw() {
-  background(BG);
+  if (THUMB) {
+    clear();
+    drawSkin();
+    updateFur({ inside: false, px: 0, py: 0, mvx: 0, mvy: 0 });
+    renderFurLayer(underBuckets, true);
+    renderFurLayer(surfaceBuckets, false);
+    return;
+  }
+  if (PREVIEW) clear(); else background(BG);
   drawSkin();
   const brush = getStroke();
   updateFur(brush);
@@ -168,8 +214,8 @@ function createFur() {
 // ── 무늬 ──
 // 뿌리 위치가 무늬 안인지 밖인지에 따라 가닥을 색깔별로 나눔
 function assignPattern() {
-  surfaceBuckets = Array.from({ length: SHADE_LEVELS * 2 }, () => []);
-  underBuckets = Array.from({ length: SHADE_LEVELS * 2 }, () => []);
+  surfaceBuckets = Array.from({ length: SHADE_LEVELS * COLOR_SLOTS }, () => []);
+  underBuckets = Array.from({ length: SHADE_LEVELS * COLOR_SLOTS }, () => []);
   const S = furScale();
   const cell = P.checkSize * S, warp = P.checkWarp * S, noiseK = 0.008 / S;
   const span = 2 * furRadius * P.patScale;
@@ -180,7 +226,11 @@ function assignPattern() {
     const wx = x + (noise(x * noiseK + 50, y * noiseK) - 0.5) * 2 * warp;
     const wy = y + (noise(x * noiseK, y * noiseK + 90) - 0.5) * 2 * warp;
     let p;
-    if (patMask) {
+    if (photoPattern) {
+      const { size, labels } = photoPattern;
+      const at = v => constrain(Math.floor((0.5 + v / (2 * furRadius)) * size), 0, size - 1);
+      p = labels[at(wy) * size + at(wx)];
+    } else if (patMask) {
       const ix = Math.floor((0.5 + wx / span) * PAT_W);
       const iy = Math.floor((0.5 + wy / span) * PAT_H);
       p = (ix >= 0 && ix < PAT_W && iy >= 0 && iy < PAT_H) ? patMask[iy * PAT_W + ix] : 0;
@@ -234,6 +284,7 @@ function getStroke() {
 }
 
 function mouseWheel(event) {
+  if (PREVIEW) return true; // 만들기 화면에서는 휠로 페이지를 스크롤
   wheelDX -= event.deltaX * P.wheelGain;
   wheelDY -= event.deltaY * P.wheelGain;
   return false; // 페이지 스크롤 방지
@@ -332,11 +383,12 @@ function renderFurLayer(layer, under) {
       const alt = b >= SHADE_LEVELS ? P.checkStrength : 0;   // 무늬 칸이면 베이지 쪽으로
       const level = lerp(FUR_SHADE_MIN, 1, (b % SHADE_LEVELS) / (SHADE_LEVELS - 1));
       const bright = level * (under ? UNDERCOAT_DARKEN : 1);
-      const furColor = (ch) => Math.floor(bright * lerp(
+      const photoColor = photoPattern?.palette[Math.floor(b / SHADE_LEVELS)];
+      const furColor = (ch) => Math.floor(bright * (photoColor ? lerp(photoColor.root[ch], photoColor.tip[ch], k) : lerp(
         lerp(FUR_ROOT[ch], FUR_TIP[ch], k),
         lerp(CHECK_ROOT[ch], CHECK_TIP[ch], k),
         alt
-      ));
+      )));
       ctx.strokeStyle = `rgba(${furColor(0)},${furColor(1)},${furColor(2)},${under ? P.uAlpha : P.sAlpha})`;
       ctx.beginPath();
       strands.forEach((i) => {

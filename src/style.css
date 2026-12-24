@@ -50,23 +50,24 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 .topbar a::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 999px; background: radial-gradient(ellipse, rgba(217, 165, 150, .75), rgba(179, 169, 196, .35) 55%, transparent 75%); filter: blur(7px); opacity: 0; transition: opacity .25s; }
 .topbar a.on::before, .topbar a:active::before { opacity: 1; }
 .topbar a.on { text-shadow: var(--glow); }
-.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-.card { display: block; text-decoration: none; color: inherit; border-radius: 20px; background: rgba(255, 246, 236, .06); transition: transform .2s, background .2s; }
-.card:hover { transform: translateY(-4px); background: rgba(255, 246, 236, .11); }
-.thumb { aspect-ratio: 1; display: grid; place-items: center; }
-.thumb img { width: 80%; }
-/* 카드마다 털 색을 조금씩 다르게 */
-.card:nth-child(3n+2) .thumb img { filter: hue-rotate(-25deg) saturate(1.2); }
-.card:nth-child(3n) .thumb img { filter: hue-rotate(190deg) saturate(.6); }
-.meta { padding: 0 8px 12px; text-align: center; font-size: 1.1rem; }
+/* 우주 속 행성들: 흩어진 자리(Gallery.jsx)에서 각자 다른 속도로 떠다님 */
+.space { position: relative; margin-top: 8px; }
+.planet-card { position: absolute; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; animation: drift-planet var(--time) ease-in-out var(--delay) infinite alternate; transition: scale .25s; }
+.planet-card:hover, .planet-card:active { scale: 1.08; }
+@keyframes drift-planet { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
+.thumb { position: relative; width: 100%; aspect-ratio: 1; }
+.thumb img { display: block; width: 100%; height: 100%; }
+/* 일부 행성의 가는 궤도 */
+.ringed .thumb::after { content: ''; position: absolute; left: -6%; right: -6%; top: 36%; height: 28%; border: 1px solid rgba(237, 232, 220, .45); border-top-color: transparent; border-radius: 50%; rotate: var(--tilt); }
+.meta { margin-top: -6px; text-align: center; font-size: 1.1rem; overflow-wrap: anywhere; }
 .meta small { display: block; font-size: .85rem; color: var(--lavender); }
-.empty { grid-column: 1/-1; text-align: center; color: var(--lavender); padding: 40px 0; }
+.empty { text-align: center; color: var(--lavender); padding: 40px 0; }
 .who { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; font-size: .9rem; color: var(--lavender); }
 .who button { flex-shrink: 0; padding: 4px; font-size: .9rem; }
 
 /* 털뭉치 만들기 */
 .preview { display: grid; place-items: center; margin-bottom: 16px; }
-.preview img { width: min(70%, 280px); }
+.preview iframe { width: min(80%, 320px); aspect-ratio: 1; border: 0; color-scheme: normal; }
 .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
 .option { display: flex; align-items: center; gap: 12px; }
 .option span { width: 3em; }
@@ -88,6 +89,7 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 .dialog.notice button { padding: 10px 14px; }
 
 @media (prefers-reduced-motion: reduce) {
+  .planet-card { animation: none; }
   .mini-planet, .mini-planet.rolling { animation: none; }
 }
 
