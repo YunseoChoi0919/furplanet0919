@@ -21,10 +21,23 @@ $$;
 -- 목록: 공개 털뭉치 + 내 털뭉치.
 -- 아이디가 입장코드라서 남의 owner_id는 절대 돌려주지 않고, 내 것인지(is_mine)만 알려줌
 create function public.list_furs(viewer text)
-returns table (id bigint, name text, is_public boolean, is_mine boolean)
+returns table (id bigint, name text, is_public boolean, is_mine boolean, settings jsonb)
 language sql security definer set search_path = '' as $$
-  select f.id, f.name, f.is_public, f.owner_id = viewer
+  select f.id, f.name, f.is_public, f.owner_id = viewer, f.settings
   from public.furs f
   where f.is_public or f.owner_id = viewer
   order by f.created_at desc
+$$;
+
+-- 내 것(owner_id가 viewer)일 때만 고치고, 고쳤으면 true를 돌려줌
+create function public.update_fur(viewer text, fur_id bigint, fur_name text, fur_public boolean, fur_settings jsonb)
+returns boolean
+language sql security definer set search_path = '' as $$
+  with changed as (
+    update public.furs
+    set name = fur_name, is_public = fur_public, settings = fur_settings
+    where id = fur_id and owner_id = viewer
+    returning 1
+  )
+  select exists (select 1 from changed)
 $$;

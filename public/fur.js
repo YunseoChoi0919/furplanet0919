@@ -103,7 +103,24 @@ const COLOR_SLOTS = 5;           // 무늬에 쓸 수 있는 색의 수
 let furShape = { length: 1, curl: 1, density: 1, width: 1 };
 const active = new Uint8Array(TOTAL);   // 지금 밀도에서 그리는 가닥은 1
 
-let patMask = null;              // SVG에서 만든 무늬 마스크 (1 = 칠해진 영역)
+let patMask = null;
+
+// 저장하거나 앱에서 보낸 값을 적용. 남이 저장한 값도 읽으므로 범위를 벗어나면 고쳐 씀
+const SHAPE_LIMITS = { length: [0.4, 1.4], curl: [0, 3], density: [0.3, MAX_DENSITY], width: [0.5, 2] };
+function applySettings(pattern, shape) {
+  for (const [key, [low, high]] of Object.entries(SHAPE_LIMITS)) {
+    const value = Number(shape?.[key] ?? 1);
+    furShape[key] = Number.isFinite(value) ? Math.min(high, Math.max(low, value)) : 1;
+  }
+  const { size, labels, palette } = pattern ?? {};
+  const rgb = c => Array.isArray(c) && c.length === 3 && c.every(Number.isFinite);
+  const valid = Number.isInteger(size) && size > 0 && size <= 128 && labels?.length === size * size
+    && Array.isArray(palette) && palette.length >= 1 && palette.length <= COLOR_SLOTS
+    && palette.every(p => rgb(p?.root) && rgb(p?.tip));
+  photoPattern = valid
+    ? { size, palette, labels: Uint8Array.from(labels, v => Math.min(palette.length - 1, Math.max(0, Number(v) || 0))) }
+    : null;
+}              // SVG에서 만든 무늬 마스크 (1 = 칠해진 영역)
 
 let flowT = 0;
 let wheelDX = 0, wheelDY = 0;
@@ -122,12 +139,24 @@ function setup() {
   const cnv = createCanvas(windowWidth, windowHeight);
   cnv.style('display', 'block');
   cnv.style('touch-action', 'none');  // 터치로 쓰다듬을 때 페이지가 스크롤되지 않게
+  if (!PREVIEW) loadSaved();
   createFur();
   loadPatternSvg();
   if (PREVIEW) setupPreview();
 }
 
-// 한 번만 그려서 부모 화면(앱)에 이미지로 보냄
+// fur.html?id=번호 : 갤러리에서 누를 때 넘겨둔 저장값
+function loadSaved() {
+  const id = new URLSearchParams(location.search).get('id');
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('furSettings:' + id));
+    if (saved) applySettings(saved.pattern, saved.shape);
+  } catch (e) {
+    console.log('저장된 값을 읽지 못해 기본 털뭉치를 보여줍니다.');
+  }
+}
+
+// 갤러리용: 앱이 저장값을 보낼 때마다 한 장씩 그려 이미지로 돌려줌
 function setupThumb() {
   noLoop();
   P.wind = 0;
@@ -135,8 +164,14 @@ function setupThumb() {
   createCanvas(THUMB_SIZE, THUMB_SIZE);
   createFur();
   loadPatternSvg().then(() => {
-    redraw();
-    parent.postMessage({ type: 'fur-thumb', url: drawingContext.canvas.toDataURL('image/png') }, location.origin);
+    addEventListener('message', e => {
+      if (e.source !== parent || e.origin !== location.origin || e.data?.type !== 'fur-render') return;
+      applySettings(e.data.pattern, e.data.shape);
+      assignPattern();
+      redraw();
+      parent.postMessage({ type: 'fur-thumb', id: e.data.id, url: drawingContext.canvas.toDataURL('image/png') }, location.origin);
+    });
+    parent.postMessage({ type: 'fur-ready' }, location.origin);
   });
 }
 
@@ -146,8 +181,7 @@ function setupPreview() {
   // 앱에서 사진 무늬를 보내면 바로 입힘
   addEventListener('message', e => {
     if (e.source !== parent || e.origin !== location.origin || e.data?.type !== 'fur-pattern') return;
-    photoPattern = e.data.pattern;
-    furShape = e.data.shape;
+    applySettings(e.data.pattern, e.data.shape);
     assignPattern();
   });
   parent.postMessage({ type: 'fur-ready' }, location.origin);
@@ -156,6 +190,7 @@ function setupPreview() {
 function draw() {
   if (THUMB) {
     clear();
+    flowT = 0; // 몇 번을 다시 그려도 털 결이 같게
     drawSkin();
     updateFur({ inside: false, px: 0, py: 0, mvx: 0, mvy: 0 });
     renderFurLayer(underBuckets, true);

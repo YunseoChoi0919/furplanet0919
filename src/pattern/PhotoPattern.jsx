@@ -1,18 +1,17 @@
 // 사진 올리기 → 위치 맞추기 → 색과 얼룩 지도 보여주기
 import { useEffect, useRef, useState } from 'react';
-import { N, MAX_COLORS, drawPhoto, drawMap, extractPattern } from './colorPattern.js';
+import { N, MAX_COLORS, drawPhoto, drawMap, extractPattern, toHex, recolor } from './colorPattern.js';
 import './PhotoPattern.css';
 
 const DETAIL = 52; // 무늬 세밀함: 8~64 중 80% 지점으로 고정
 
-export default function PhotoPattern({ onChange }) {
+export default function PhotoPattern({ pattern, onChange }) {
   const photoRef = useRef(null), mapRef = useRef(null), fileRef = useRef(null);
   const view = useRef({ x: 0, y: 0, zoom: 1 });
   const [photo, setPhoto] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [count, setCount] = useState(4);       // 최대 색 개수
   const [moved, setMoved] = useState(0);       // 사진을 끌 때마다 증가
-  const [colors, setColors] = useState([]);
   const [error, setError] = useState('');
 
   // 값이 바뀌면 사진을 다시 그리고, 잠깐 멈추면 색을 다시 뽑음
@@ -21,13 +20,15 @@ export default function PhotoPattern({ onChange }) {
     view.current.zoom = zoom;
     drawPhoto(photoRef.current, photo, view.current);
     const timer = setTimeout(() => {
-      const pattern = extractPattern(photoRef.current, count, DETAIL);
-      drawMap(mapRef.current, pattern);
-      setColors(pattern.palette.map(p => `rgb(${p.tip})`));
-      onChange(pattern);
+      onChange(extractPattern(photoRef.current, count, DETAIL));
     }, 200);
     return () => clearTimeout(timer);
   }, [photo, zoom, count, moved]);
+
+  // 무늬나 색이 바뀌면 얼룩 지도를 다시 그림 (저장된 무늬는 크기가 달라 지도를 그리지 않음)
+  useEffect(() => {
+    if (pattern?.size === N) drawMap(mapRef.current, pattern);
+  }, [pattern]);
 
   const open = e => {
     const file = e.target.files[0];
@@ -51,7 +52,6 @@ export default function PhotoPattern({ onChange }) {
   const clear = () => {
     fileRef.current.value = '';
     setPhoto(null);
-    setColors([]);
     onChange(null);
   };
 
@@ -90,9 +90,22 @@ export default function PhotoPattern({ onChange }) {
             <figcaption>얼룩 지도</figcaption>
           </figure>
         </div>
-        <div className="pattern-colors">
-          {colors.map((color, i) => <span key={i} style={{ background: color }} />)}
-        </div>
+      </div>
+
+      {/* 색 동그라미를 누르면 직접 다른 색을 고를 수 있음. 사진을 다시 맞추면 사진 색으로 돌아감 */}
+        {pattern && (
+        <>
+          <div className="pattern-colors">
+            {pattern.palette.map((color, i) => (
+              <input key={i} type="color" aria-label={`${i + 1}번 색 바꾸기`} value={toHex(color.tip)}
+                onChange={e => onChange(recolor(pattern, i, e.target.value))} />
+            ))}
+          </div>
+          <small className="pattern-hint">동그라미를 누르면 색을 바꿀 수 있어요</small>
+        </>
+      )}
+
+      <div className="pattern-body" hidden={!photo}>
         {slider('사진 확대', zoom, setZoom, 1, 5, 0.05)}
         <div className="pattern-slider">
           <span>색 개수</span>

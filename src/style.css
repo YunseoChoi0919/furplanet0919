@@ -63,7 +63,16 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 /* 일부 행성의 가는 궤도 */
 .ringed .thumb::after { content: ''; position: absolute; left: -6%; right: -6%; top: 36%; height: 28%; border: 1px solid rgba(237, 232, 220, .45); border-top-color: transparent; border-radius: 50%; rotate: var(--tilt); }
 .meta { margin-top: -6px; text-align: center; font-size: 1.1rem; overflow-wrap: anywhere; }
-.meta small { display: block; font-size: .85rem; color: var(--lavender); }
+.planet-card .open { display: block; width: 100%; text-decoration: none; color: inherit; }
+.planet-card .mine { font-size: .85rem; color: var(--lavender); white-space: nowrap; }
+/* 수정 버튼: 털뭉치 곁을 둥실둥실 도는 작은 위성 */
+.planet-card .moon { position: absolute; top: -12px; left: calc(100% - 6px); width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: #2d2a3a; color: var(--cream); font-size: .85rem; text-decoration: none; box-shadow: var(--glow); animation: orbit-bob 3s ease-in-out var(--delay) infinite alternate; }
+.planet-card .moon.left { left: auto; right: calc(100% - 6px); }
+.planet-card .moon::after { content: ''; position: absolute; inset: -7px; } /* 작아도 누르기 쉽게 */
+@keyframes orbit-bob {
+  from { transform: translate(-3px, -5px); }
+  to   { transform: translate(4px, 7px); }
+}
 .empty { text-align: center; color: var(--lavender); padding: 40px 0; }
 .who { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; font-size: .9rem; color: var(--lavender); }
 .who button { flex-shrink: 0; padding: 4px; font-size: .9rem; }
@@ -93,7 +102,7 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 .dialog.notice button { padding: 10px 14px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .planet-card { animation: none; }
+  .planet-card, .planet-card .moon { animation: none; }
   .mini-planet, .mini-planet.rolling { animation: none; }
 }
 

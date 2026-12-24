@@ -81,11 +81,19 @@ export default function Gallery({ onlyMine }) {
       <div className="space" style={{ aspectRatio: placed.length ? `${WIDTH} / ${height}` : undefined }}>
         {status && <div className="empty">{status}</div>}
         {placed.map(({ fur: f, size, x, y, time, delay, tilt }) => (
-          <a key={f.id} className={`planet-card${f.id % 3 === 0 ? ' ringed' : ''}`} href={`fur.html?id=${f.id}`}
+          <div key={f.id} className={`planet-card${f.id % 3 === 0 ? ' ringed' : ''}`}
             style={{ width: `${size / WIDTH * 100}%`, left: `${x / WIDTH * 100}%`, top: `${y / height * 100}%`, '--time': `${time}s`, '--delay': `${delay}s`, '--tilt': `${tilt}deg` }}>
-            <div className="thumb"><FurImage /></div>
-            <div className="meta">{f.name}{f.is_mine && <small>{f.is_public ? '공개' : '비공개'}</small>}</div>
-          </a>
+            <a className="open" href={`fur.html?id=${f.id}`}
+              onClick={() => sessionStorage.setItem(`furSettings:${f.id}`, JSON.stringify(f.settings ?? {}))}>
+              <div className="thumb"><FurImage settings={f.settings} /></div>
+              <div className="meta">{f.name}</div>
+            </a>
+            {f.is_mine && <small className="mine">{f.is_public ? '공개' : '비공개'}</small>}
+            {/* MY에서는 수정 버튼이 위성처럼 곁에 떠 있음. 행성이 화면 오른쪽이면 왼쪽에 */}
+            {onlyMine && (
+              <a className={`moon${x + size / 2 > WIDTH / 2 ? ' left' : ''}`} href={`#edit-${f.id}`} aria-label={`${f.name} 수정`}>edit</a>
+            )}
+          </div>
         ))}
       </div>
     </Screen>

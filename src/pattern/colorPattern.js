@@ -146,3 +146,16 @@ export function drawMap(canvas, { labels, palette }) {
   PIXELS.forEach(i => out.data.set([...palette[labels[i]].tip, 255], i * 4));
   ctx.putImageData(out, 0, 0);
 }
+
+// '#rrggbb' ↔ [r, g, b]
+export const toHex = rgb => '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('');
+
+// 색 하나를 직접 고른 색으로 바꿈. 뿌리색은 원래의 어두운 정도를 그대로 따라감
+export function recolor(pattern, index, hex) {
+  const tip = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const sum = c => c[0] + c[1] + c[2];
+  const old = pattern.palette[index];
+  const shade = sum(old.tip) ? Math.min(1, sum(old.root) / sum(old.tip)) : 0.8;
+  const color = { tip, root: tip.map(v => Math.round(v * shade)) };
+  return { ...pattern, palette: pattern.palette.map((c, i) => (i === index ? color : c)) };
+}

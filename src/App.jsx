@@ -18,10 +18,12 @@ export default function App() {
 
   if (hash === 'login') return <Login />;
   if (hash === 'signup') return <Signup />;
-  if (['gallery', 'my', 'create'].includes(hash)) {
+  const editId = Number(hash.match(/^edit-(\d+)$/)?.[1]) || null; // #edit-번호 : 내 털뭉치 수정
+  if (['gallery', 'my', 'create'].includes(hash) || editId) {
     // 갤러리는 아이디 없이도 구경 가능. 구경 중에 MY나 만들기를 누르면 갤러리 위에 팝업
     const blocked = hash !== 'gallery' && !getUser();
-    if (hash === 'create' && !blocked) return <Create />;
+    if (hash === 'create' && !blocked) return <Create key="new" />;
+    if (editId && !blocked) return <Create key={editId} editId={editId} />;
     const mine = hash === 'my' && !blocked;
     return (
       <>

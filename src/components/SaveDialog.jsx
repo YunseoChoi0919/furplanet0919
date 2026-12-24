@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { saveFur } from '../furs.js';
+import { saveFur, updateFur } from '../furs.js';
 
 // 저장 팝업: 이름 입력 + 공개/비공개
-export default function SaveDialog({ user, onClose, onSaved }) {
+// fur를 주면 그 털뭉치를 수정, 없으면 새로 저장
+export default function SaveDialog({ user, fur, settings, onClose, onSaved }) {
   const ref = useRef(null);
-  const [name, setName] = useState('');
-  const [isPublic, setIsPublic] = useState(true);
+  const [name, setName] = useState(fur?.name ?? '');
+  const [isPublic, setIsPublic] = useState(fur?.is_public ?? true);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -19,7 +20,8 @@ export default function SaveDialog({ user, onClose, onSaved }) {
     if (!name.trim()) return setMessage('이름을 지어 주세요');
     setBusy(true);
     try {
-      await saveFur({ name: name.trim(), isPublic });
+      const values = { name: name.trim(), isPublic, settings };
+      await (fur ? updateFur(fur.id, values) : saveFur(values));
       onSaved(isPublic);
     } catch (error) {
       console.error(error);
