@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Screen from '../components/Screen.jsx';
 import { getUser, logout } from '../auth.js';
 import { listFurs } from '../furs.js';
-import { shapeOf } from '../pattern/ShapeControls.jsx';
+import { seedOf } from '../pattern/packSettings.js';
 import FurImage from '../components/FurImage.jsx';
 import { go } from '../App.jsx';
 
@@ -60,7 +60,7 @@ export default function Gallery({ onlyMine }) {
   useEffect(() => {
     let alive = true;
     listFurs()
-      .then(data => alive && setFurs(shuffle(data).map(f => ({ ...f, settings: { ...f.settings, shape: shapeOf(f) } })))) // 들어올 때마다 순서를 섞음
+      .then(data => alive && setFurs(shuffle(data).map(f => ({ ...f, settings: { ...f.settings, seed: seedOf(f) } })))) // 들어올 때마다 순서를 섞음
       .catch(error => { console.error(error); if (alive) setFailed(true); });
     return () => { alive = false; };
   }, []);

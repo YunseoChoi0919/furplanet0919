@@ -109,9 +109,16 @@ const active = new Uint8Array(TOTAL);   // 지금 밀도에서 그리는 가닥�
 
 let patMask = null;
 
+let grainTurn = 0;               // 결 전체를 돌리는 각도
+
 // 저장하거나 앱에서 보낸 값을 적용. 남이 저장한 값도 읽으므로 범위를 벗어나면 고쳐 씀
 const SHAPE_LIMITS = { length: [0.4, 1.4], curl: [0, 3], density: [0.3, MAX_DENSITY], width: [0.5, 2] };
-function applySettings(pattern, shape) {
+function applySettings(pattern, shape, seed) {
+  // 결 번호: 결의 흐름(noise)과 전체 방향을 털뭉치마다 다르게. 털의 모양·위치는 그대로
+  if (Number.isFinite(seed)) {
+    noiseSeed(seed);
+    grainTurn = ((seed * 0.6180339887) % 1) * TWO_PI;
+  }
   for (const [key, [low, high]] of Object.entries(SHAPE_LIMITS)) {
     const value = Number(shape?.[key] ?? 1);
     furShape[key] = Number.isFinite(value) ? Math.min(high, Math.max(low, value)) : 1;
@@ -156,7 +163,7 @@ function loadSaved() {
   const id = new URLSearchParams(location.search).get('id');
   try {
     const saved = JSON.parse(sessionStorage.getItem('furSettings:' + id));
-    if (saved) applySettings(saved.pattern, saved.shape);
+    if (saved) applySettings(saved.pattern, saved.shape, saved.seed);
   } catch (e) {
     console.log('저장된 값을 읽지 못해 기본 털뭉치를 보여줍니다.');
   }
@@ -172,7 +179,7 @@ function setupThumb() {
   loadPatternSvg().then(() => {
     addEventListener('message', e => {
       if (e.source !== parent || e.origin !== location.origin || e.data?.type !== 'fur-render') return;
-      applySettings(e.data.pattern, e.data.shape);
+      applySettings(e.data.pattern, e.data.shape, e.data.seed);
       assignPattern();
       redraw();
       parent.postMessage({ type: 'fur-thumb', id: e.data.id, url: drawingContext.canvas.toDataURL('image/png') }, location.origin);
@@ -184,11 +191,12 @@ function setupThumb() {
 function setupPreview() {
   document.querySelector('.topbar').remove();
   document.querySelector('.space').remove();
+  document.querySelector('.home').remove();
   document.documentElement.style.background = document.body.style.background = 'transparent';
   // 앱에서 사진 무늬를 보내면 바로 입힘
   addEventListener('message', e => {
     if (e.source !== parent || e.origin !== location.origin || e.data?.type !== 'fur-pattern') return;
-    applySettings(e.data.pattern, e.data.shape);
+    applySettings(e.data.pattern, e.data.shape, e.data.seed);
     assignPattern();
   });
   parent.postMessage({ type: 'fur-ready' }, location.origin);
@@ -355,7 +363,7 @@ function updateFur({ inside, px, py, mvx, mvy }) {
 
   // 뭉치마다 기본 결 방향이 천천히 바뀜
   flowT += P.flow;
-  for (const g of clumps) g.angle = noise(g.x * 0.004 / S, g.y * 0.004 / S, flowT) * TWO_PI * 2;
+  for (const g of clumps) g.angle = noise(g.x * 0.004 / S, g.y * 0.004 / S, flowT) * TWO_PI * 2 + grainTurn;
 
   const curl = furShape.curl, cycles = 1 + Math.max(0, curl - 1) * 0.5;  // 많이 곱슬하면 굴곡 횟수도 늘림
 

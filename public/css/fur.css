@@ -49,3 +49,6 @@ canvas { display: block; touch-action: none; }
   100% { transform: translate(var(--dx), var(--dy)); }
 }
 @media (prefers-reduced-motion: reduce) { .space span { animation: none; } }
+
+/* 우하단 '처음으로' 버튼. 큰 화면에서도 가운데 480px 틀 안에 */
+.home { position: fixed; right: max(14px, calc(50% - 226px)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; padding: 8px 14px; border: 1px solid rgba(255, 246, 236, .28); border-radius: 999px; background: rgba(27, 26, 36, .75); color: #fff6ec; font: 1rem 'Heejoy', sans-serif; text-decoration: none; }

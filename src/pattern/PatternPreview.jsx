@@ -18,8 +18,8 @@ function relayPointer(el) {
   inner.addEventListener('touchcancel', end);
 }
 
-export default function PatternPreview({ pattern, shape, title }) {
-  const frame = useRef(null), latest = useRef({ pattern, shape }), ready = useRef(false);
+export default function PatternPreview({ pattern, shape, seed, title }) {
+  const frame = useRef(null), latest = useRef({ pattern, shape, seed }), ready = useRef(false);
 
   const send = () => frame.current?.contentWindow.postMessage({ type: 'fur-pattern', ...latest.current }, location.origin);
 
@@ -35,9 +35,9 @@ export default function PatternPreview({ pattern, shape, title }) {
   }, []);
 
   useEffect(() => {
-    latest.current = { pattern, shape };
+    latest.current = { pattern, shape, seed };
     if (ready.current) send();
-  }, [pattern, shape]);
+  }, [pattern, shape, seed]);
 
   return <iframe ref={frame} src="fur.html?preview" title={title} />;
 }

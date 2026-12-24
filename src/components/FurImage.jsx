@@ -28,10 +28,10 @@ function openPainter() {
 function paint(key) {
   if (!cache.has(key)) {
     cache.set(key, openPainter().then(painter => new Promise(resolve => {
-      const { pattern, shape } = JSON.parse(key);
+      const { pattern, shape, seed } = JSON.parse(key);
       const id = ++lastId;
       waiting.set(id, resolve);
-      painter.postMessage({ type: 'fur-render', id, pattern, shape }, location.origin);
+      painter.postMessage({ type: 'fur-render', id, pattern, shape, seed }, location.origin);
     })));
   }
   return cache.get(key);
