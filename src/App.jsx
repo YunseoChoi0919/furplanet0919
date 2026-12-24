@@ -5,6 +5,7 @@ import Login from './screens/Login.jsx';
 import Signup from './screens/Signup.jsx';
 import Gallery from './screens/Gallery.jsx';
 import Create from './screens/Create.jsx';
+import LoginDialog from './components/LoginDialog.jsx';
 
 // 화면 전환: 주소의 #이름
 const subscribe = cb => { addEventListener('hashchange', cb); return () => removeEventListener('hashchange', cb); };
@@ -18,9 +19,16 @@ export default function App() {
   if (hash === 'login') return <Login />;
   if (hash === 'signup') return <Signup />;
   if (['gallery', 'my', 'create'].includes(hash)) {
-    if (!getUser()) return <Login />; // 아이디가 있어야 들어갈 수 있음
-    if (hash === 'create') return <Create />;
-    return <Gallery key={hash} onlyMine={hash === 'my'} />;
+    // 갤러리는 아이디 없이도 구경 가능. 구경 중에 MY나 만들기를 누르면 갤러리 위에 팝업
+    const blocked = hash !== 'gallery' && !getUser();
+    if (hash === 'create' && !blocked) return <Create />;
+    const mine = hash === 'my' && !blocked;
+    return (
+      <>
+        <Gallery key={mine ? 'my' : 'gallery'} onlyMine={mine} />
+        {blocked && <LoginDialog />}
+      </>
+    );
   }
   return <Splash />;
 }

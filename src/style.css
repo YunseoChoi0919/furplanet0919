@@ -39,6 +39,7 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 .stack.row button.primary { margin: 0; padding: 10px 8px; }
 
 .message { margin: 0; color: var(--peach); }
+.links { display: flex; justify-content: center; gap: 12px; }
 
 /* 갤러리 */
 .screen .topbar { display: flex; gap: 4px; align-items: center; margin: -20px -20px 16px; padding: 10px 12px; position: sticky; top: 0; z-index: 3; background: rgba(27, 26, 36, .7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -72,7 +73,7 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 .slot { flex: 1; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; color: var(--lavender); }
 
 /* 저장 팝업 */
-.dialog { width: min(88vw, 340px); padding: 24px 20px 12px; border: 1px solid var(--line); border-radius: 24px; background: #252330; color: var(--cream); text-align: center; }
+.dialog { width: min(88vw, 340px); padding: 24px 20px 12px; border: none; outline: none; border-radius: 24px; background: #252330; color: var(--cream); text-align: center; }
 .dialog::backdrop { background: rgba(10, 9, 14, .65); backdrop-filter: blur(3px); }
 .dialog h2 { overflow-wrap: anywhere; }
 .visibility { display: flex; justify-content: center; gap: 28px; border: none; padding: 0; margin: 12px 0 0; }
@@ -80,6 +81,11 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 .visibility input { width: auto; margin: 0; padding: 0; background: none; accent-color: var(--peach); }
 .hint { margin: 8px 0; font-size: .9rem; color: var(--lavender); }
 .actions { display: flex; justify-content: center; gap: 16px; }
+/* 로그인 안내 팝업: 글자 크기를 하나로 */
+.dialog.notice { padding-top: 20px; font-size: 1.15rem; }
+.dialog.notice .hint, .dialog.notice button { font-size: inherit; }
+.dialog.notice .hint { color: var(--cream); }
+.dialog.notice button { padding: 10px 14px; }
 
 @media (prefers-reduced-motion: reduce) {
   .mini-planet, .mini-planet.rolling { animation: none; }

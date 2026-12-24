@@ -23,7 +23,10 @@ export default function Login() {
           <button className="primary" type="submit" disabled={busy}>GO!</button>
         </form>
         {message && <p className="message" role="alert">{message}</p>}
-        <button className="link" onClick={() => go('signup')}>아이디 만들기</button>
+        <div className="links">
+          <button className="link" onClick={() => go('gallery')}>구경하기</button>
+          <button className="link" onClick={() => go('signup')}>아이디 만들기</button>
+        </div>
       </div>
     </Screen>
   );

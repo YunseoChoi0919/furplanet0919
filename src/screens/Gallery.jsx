@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import Screen from '../components/Screen.jsx';
 import { getUser, logout } from '../auth.js';
 import { listFurs } from '../furs.js';
+import { go } from '../App.jsx';
 
 // onlyMine이 false면 공개 털뭉치 전체, true(MY)면 내가 만든 것 전부
 export default function Gallery({ onlyMine }) {
+  const user = getUser(); // 없으면 구경 모드
   const [furs, setFurs] = useState(null); // null이면 불러오는 중
   const [failed, setFailed] = useState(false);
 
@@ -24,8 +26,10 @@ export default function Gallery({ onlyMine }) {
   return (
     <Screen active={onlyMine ? 'my' : 'gallery'}>
       <div className="who">
-        <span>{getUser()}님 안녕하세요!</span>
-        <button className="link" onClick={logout}>로그아웃</button>
+        <span>{user ? `${user}님 안녕하세요!` : '털뭉치 구경 중이에요'}</span>
+        {user
+          ? <button className="link" onClick={logout}>로그아웃</button>
+          : <button className="link" onClick={() => go('login')}>아이디로 들어가기</button>}
       </div>
       <div className="grid">
         {status && <div className="empty">{status}</div>}
