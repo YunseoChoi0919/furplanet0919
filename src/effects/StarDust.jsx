@@ -43,12 +43,18 @@ export default function StarDust() {
       canvas.height = innerHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    const move = e => {
-      if (pointer) pending += Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) * MOVE_RATE;
-      pointer = { x: e.clientX, y: e.clientY };
+    const follow = (x, y) => {
+      if (pointer) pending += Math.hypot(x - pointer.x, y - pointer.y) * MOVE_RATE;
+      pointer = { x, y };
     };
-    // 마우스가 창을 벗어나거나 손가락을 떼면 멈춘다
-    const leave = e => { if (e.type !== 'pointerup' || e.pointerType !== 'mouse') pointer = null; };
+    // 손가락은 터치 이벤트로 따라감: 화면이 스크롤되면 포인터 이벤트는 끊기기 때문
+    const move = e => { if (e.pointerType !== 'touch') follow(e.clientX, e.clientY); };
+    const touch = e => follow(e.touches[0].clientX, e.touches[0].clientY);
+    const touchEnd = e => { if (!e.touches.length) pointer = null; };
+    // 마우스가 창을 벗어나거나 펜을 떼면 멈춘다
+    const leave = e => { if (e.pointerType !== 'touch' && (e.type !== 'pointerup' || e.pointerType !== 'mouse')) pointer = null; };
+    // 끼워 넣은 화면(만들기의 털) 위에서의 움직임은 이 이벤트로 전달받음
+    const remote = e => { if (e.detail) follow(e.detail.x, e.detail.y); else pointer = null; };
 
     const spawn = () => {
       // 대부분은 가까이, 가끔은 멀리 튄다
@@ -97,8 +103,11 @@ export default function StarDust() {
       frame = requestAnimationFrame(tick);
     };
 
-    const events = { resize, pointermove: move, pointerdown: move, pointerup: leave, pointercancel: leave };
-    for (const [name, fn] of Object.entries(events)) addEventListener(name, fn);
+    const events = {
+      resize, pointermove: move, pointerdown: move, pointerup: leave, pointercancel: leave,
+      touchstart: touch, touchmove: touch, touchend: touchEnd, touchcancel: touchEnd, stardust: remote,
+    };
+    for (const [name, fn] of Object.entries(events)) addEventListener(name, fn, { passive: true });
     document.documentElement.addEventListener('mouseleave', leave);
     resize();
     frame = requestAnimationFrame(tick);
