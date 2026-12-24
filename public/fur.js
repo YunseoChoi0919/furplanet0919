@@ -152,18 +152,43 @@ function setup() {
   cnv.style('position', 'relative');  // 배경 위에
   cnv.style('margin', '0 auto');
   cnv.style('touch-action', 'none');  // 터치로 쓰다듬을 때 페이지가 스크롤되지 않게
-  if (!PREVIEW) loadSaved();
+  if (!PREVIEW) { loadSaved(); setupLang(); }
   createFur();
   loadPatternSvg();
   if (PREVIEW) setupPreview();
+}
+
+// 언어 전환: 앱(src/i18n.js)과 같은 저장값을 씀
+function setupLang() {
+  const button = document.querySelector('.lang');
+  const apply = () => {
+    const en = localStorage.getItem('furLang') === 'en';
+    const set = (selector, ko, english) => { document.querySelector(selector).textContent = en ? english : ko; };
+    document.documentElement.lang = en ? 'en' : 'ko';
+    set('.topbar .make', '털뭉치 행성 만들기', 'New Planet');
+    set('.home', '처음으로', 'Home');
+    set('.lang', 'EN', '한');
+    const date = document.querySelector('.fur-date');
+    if (date.dataset.day) date.textContent = (en ? 'Created ' : '생성일 ') + date.dataset.day;
+  };
+  button.addEventListener('click', () => {
+    localStorage.setItem('furLang', localStorage.getItem('furLang') === 'en' ? 'ko' : 'en');
+    apply();
+  });
+  apply();
 }
 
 // fur.html?id=번호 : 갤러리에서 누를 때 넘겨둔 저장값
 function loadSaved() {
   const id = new URLSearchParams(location.search).get('id');
   document.querySelector('.fur-name').textContent = sessionStorage.getItem('furName:' + id) ?? '';
+  if (sessionStorage.getItem('furMine:' + id)) {   // 내 털뭉치에만 수정 버튼
+    const link = document.querySelector('.moon');
+    link.href = 'index.html#edit-' + Number(id);
+    link.hidden = false;
+  }
   const made = new Date(sessionStorage.getItem('furDate:' + id) || NaN);   // 만든 날: 2026.12.25
-  if (!isNaN(made)) document.querySelector('.fur-date').textContent = '생성일 ' + [made.getFullYear(), made.getMonth() + 1, made.getDate()].map(n => String(n).padStart(2, '0')).join('.');
+  if (!isNaN(made)) document.querySelector('.fur-date').dataset.day = [made.getFullYear(), made.getMonth() + 1, made.getDate()].map(n => String(n).padStart(2, '0')).join('.');
   try {
     const saved = JSON.parse(sessionStorage.getItem('furSettings:' + id));
     if (saved) applySettings(saved.pattern, saved.shape, saved.seed);
@@ -195,6 +220,7 @@ function setupPreview() {
   document.querySelector('.topbar').remove();
   document.querySelector('.space').remove();
   document.querySelector('.home').remove();
+  document.querySelector('.lang').remove();
   document.querySelector('.fur-title').remove();
   document.documentElement.style.background = document.body.style.background = 'transparent';
   // 앱에서 사진 무늬를 보내면 바로 입힘

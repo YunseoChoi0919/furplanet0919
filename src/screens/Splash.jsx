@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { go } from '../App.jsx';
 import Planet from '../planet/Planet.jsx';
 import Screen from '../components/Screen.jsx';
@@ -11,9 +12,9 @@ export default function Splash() {
       <div className="center">
         <Planet />
         <div className="container">
-          <h1>털뭉치 행성</h1>
-          <p className="subtitle">쓰다듬고 싶은 날, 너의 행성으로!</p>
-          <button className="primary full" onClick={() => go('login')}>시작하기</button>
+          <h1>{t('털뭉치 행성', 'Fur Planet')}</h1>
+          <p className="subtitle">{t('쓰다듬고 싶은 날, 너의 행성으로!', 'A little planet for the fur you miss')}</p>
+          <button className="primary full" onClick={() => go('login')}>{t('시작하기', 'Start')}</button>
         </div>
       </div>
     </Screen>

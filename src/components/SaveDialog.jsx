@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { useEffect, useRef, useState } from 'react';
 import { saveFur, updateFur } from '../furs.js';
 
@@ -17,7 +18,7 @@ export default function SaveDialog({ user, fur, settings, onClose, onSaved }) {
 
   const submit = async e => {
     e.preventDefault();
-    if (!name.trim()) return setMessage('이름을 지어 주세요');
+    if (!name.trim()) return setMessage(t('이름을 지어 주세요', 'Please give it a name'));
     setBusy(true);
     try {
       const values = { name: name.trim(), isPublic, settings };
@@ -25,7 +26,7 @@ export default function SaveDialog({ user, fur, settings, onClose, onSaved }) {
       onSaved(isPublic);
     } catch (error) {
       console.error(error);
-      setMessage('저장하지 못했어요. 잠시 후 다시 해 주세요');
+      setMessage(t('저장하지 못했어요. 잠시 후 다시 해 주세요', 'Could not save. Please try again'));
       setBusy(false);
     }
   };
@@ -33,17 +34,17 @@ export default function SaveDialog({ user, fur, settings, onClose, onSaved }) {
   return (
     <dialog ref={ref} className="dialog" onClose={onClose}>
       <form onSubmit={submit}>
-        <h2>{user}'s 털뭉치</h2>
-        <input value={name} onChange={e => setName(e.target.value)} placeholder="털뭉치 이름" maxLength={20} autoComplete="off" autoFocus />
+        <h2>{user}'s {t('털뭉치', 'Fur Planet')}</h2>
+        <input value={name} onChange={e => setName(e.target.value)} placeholder={t('털뭉치 이름', 'Fur planet name')} maxLength={20} autoComplete="off" autoFocus />
         <fieldset className="visibility">
-          <label><input type="radio" name="visibility" checked={isPublic} onChange={() => setIsPublic(true)} /><span>공개</span></label>
-          <label><input type="radio" name="visibility" checked={!isPublic} onChange={() => setIsPublic(false)} /><span>비공개</span></label>
+          <label><input type="radio" name="visibility" checked={isPublic} onChange={() => setIsPublic(true)} /><span>{t('공개', 'Public')}</span></label>
+          <label><input type="radio" name="visibility" checked={!isPublic} onChange={() => setIsPublic(false)} /><span>{t('비공개', 'Private')}</span></label>
         </fieldset>
-        <p className="hint">{isPublic ? '모두가 갤러리에서 볼 수 있어요' : 'MY에서 나만 볼 수 있어요'}</p>
+        <p className="hint">{isPublic ? t('모두가 갤러리에서 볼 수 있어요', 'Everyone can see it in Galaxy') : t('MY에서 나만 볼 수 있어요', 'Only you can see it in MY')}</p>
         {message && <p className="message" role="alert">{message}</p>}
         <div className="actions">
-          <button type="button" className="link" onClick={() => ref.current.close()}>취소</button>
-          <button type="submit" className="primary" disabled={busy}>저장</button>
+          <button type="button" className="link" onClick={() => ref.current.close()}>{t('취소', 'Cancel')}</button>
+          <button type="submit" className="primary" disabled={busy}>{t('저장', 'Save')}</button>
         </div>
       </form>
     </dialog>

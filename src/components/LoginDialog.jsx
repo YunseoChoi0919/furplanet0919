@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { useEffect, useRef } from 'react';
 import { go } from '../App.jsx';
 
@@ -10,10 +11,10 @@ export default function LoginDialog() {
   }, []);
   return (
     <dialog ref={ref} className="dialog notice" tabIndex={-1} onClose={() => go('gallery')}>
-      <p className="hint">아이디 로그인이 필요해요</p>
+      <p className="hint">{t('아이디 로그인이 필요해요', 'Please log in with your ID')}</p>
       <div className="actions">
-        <button className="link" onClick={() => ref.current.close()}>닫기</button>
-        <button className="primary" onClick={() => go('login')}>로그인하기</button>
+        <button className="link" onClick={() => ref.current.close()}>{t('닫기', 'Close')}</button>
+        <button className="primary" onClick={() => go('login')}>{t('로그인하기', 'Log in')}</button>
       </div>
     </dialog>
   );

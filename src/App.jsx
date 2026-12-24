@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { getUser } from './auth.js';
+import { useLang } from './i18n.js';
 import Splash from './screens/Splash.jsx';
 import Login from './screens/Login.jsx';
 import Signup from './screens/Signup.jsx';
@@ -13,6 +14,7 @@ const getHash = () => location.hash.slice(1);
 export const go = name => { location.hash = name; };
 
 export default function App() {
+  useLang(); // 언어가 바뀌면 다시 그림
   const hash = useSyncExternalStore(subscribe, getHash);
   useEffect(() => { scrollTo(0, 0); }, [hash]);
 

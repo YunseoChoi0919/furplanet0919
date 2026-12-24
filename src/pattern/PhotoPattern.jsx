@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 // 사진 올리기 → 위치 맞추기 → 색과 얼룩 지도 보여주기
 import { useEffect, useRef, useState } from 'react';
 import { N, MAX_COLORS, drawPhoto, drawMap, extractPattern, toHex, recolor, solidPattern } from './colorPattern.js';
@@ -44,7 +45,7 @@ export default function PhotoPattern({ pattern, onChange }) {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      setError('이 사진은 열 수 없어요. JPG나 PNG로 올려 주세요.');
+      setError(t('이 사진은 열 수 없어요. JPG나 PNG로 올려 주세요.', 'Cannot open this photo. Please use JPG or PNG.'));
     };
     img.src = url;
   };
@@ -83,10 +84,10 @@ export default function PhotoPattern({ pattern, onChange }) {
       {/* 색을 정하는 두 가지 방법: 같은 모양의 버튼으로 나란히 */}
       <div className="pattern-choices">
         <label className="pattern-choice">
-          {photo ? '다른 사진 고르기' : '사진으로 무늬 만들기'}
+          {photo ? t('다른 사진 고르기', 'Choose another photo') : t('사진으로 무늬 만들기', 'Pattern from photo')}
           <input ref={fileRef} type="file" accept="image/*" onChange={open} />
         </label>
-        <button type="button" className="pattern-choice" onClick={paintSolid}>단색으로 칠하기</button>
+        <button type="button" className="pattern-choice" onClick={paintSolid}>{t('단색으로 칠하기', 'Solid color')}</button>
       </div>
       {error && <p className="message">{error}</p>}
 
@@ -95,11 +96,11 @@ export default function PhotoPattern({ pattern, onChange }) {
           <figure>
             <canvas ref={photoRef} className="pattern-photo" width={N} height={N}
               onPointerDown={e => e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={drag} />
-            <figcaption>끌어서 위치 맞추기</figcaption>
+            <figcaption>{t('끌어서 위치 맞추기', 'Drag to adjust')}</figcaption>
           </figure>
           <figure>
             <canvas ref={mapRef} width={N} height={N} />
-            <figcaption>얼룩 지도</figcaption>
+            <figcaption>{t('얼룩 지도', 'Pattern map')}</figcaption>
           </figure>
         </div>
       </div>
@@ -109,28 +110,28 @@ export default function PhotoPattern({ pattern, onChange }) {
         <>
           <div className="pattern-colors">
             {pattern.palette.map((color, i) => (
-              <input key={i} type="color" aria-label={`${i + 1}번 색 바꾸기`} value={toHex(color.tip)}
+              <input key={i} type="color" aria-label={t(`${i + 1}번 색 바꾸기`, `Change color ${i + 1}`)} value={toHex(color.tip)}
                 onChange={e => onChange(recolor(pattern, i, e.target.value))} />
             ))}
           </div>
-          <small className="pattern-hint">동그라미를 누르면 색을 바꿀 수 있어요</small>
-          {!photo && <button type="button" className="link" onClick={clear}>{pattern.size === 1 ? '단색 빼기' : '무늬 빼기'}</button>}
+          <small className="pattern-hint">{t('동그라미를 누르면 색을 바꿀 수 있어요', 'Tap a circle to change the color')}</small>
+          {!photo && <button type="button" className="link" onClick={clear}>{pattern.size === 1 ? t('단색 빼기', 'Remove color') : t('무늬 빼기', 'Remove pattern')}</button>}
         </>
       )}
 
       <div className="pattern-body" hidden={!photo}>
-        {slider('사진 확대', zoom, setZoom, 1, 5, 0.05)}
+        {slider(t('사진 확대', 'Zoom'), zoom, setZoom, 1, 5, 0.05)}
         <div className="pattern-slider">
-          <span>색 개수</span>
+          <span>{t('색 개수', 'Colors')}</span>
           <div className="pattern-stepper">
             <output aria-live="polite">{count}</output>
             <div>
-              <button type="button" aria-label="색 늘리기" disabled={count >= MAX_COLORS} onClick={() => setCount(count + 1)}>▲</button>
-              <button type="button" aria-label="색 줄이기" disabled={count <= 1} onClick={() => setCount(count - 1)}>▼</button>
+              <button type="button" aria-label={t('색 늘리기', 'More colors')} disabled={count >= MAX_COLORS} onClick={() => setCount(count + 1)}>▲</button>
+              <button type="button" aria-label={t('색 줄이기', 'Fewer colors')} disabled={count <= 1} onClick={() => setCount(count - 1)}>▼</button>
             </div>
           </div>
         </div>
-        <button type="button" className="link" onClick={clear}>사진 지우기</button>
+        <button type="button" className="link" onClick={clear}>{t('사진 지우기', 'Remove photo')}</button>
       </div>
     </div>
   );

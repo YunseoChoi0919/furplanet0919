@@ -1,3 +1,4 @@
+import { t, toggleLang } from '../i18n.js';
 import Particles from '../effects/Particles.jsx';
 import StarDust from '../effects/StarDust.jsx';
 import NavBar from './NavBar.jsx';
@@ -10,7 +11,8 @@ export default function Screen({ className = '', nav = true, active, children })
       <Particles />
       {nav && <NavBar active={active} />}
       {children}
-      {!className.includes('splash') && <a className="home" href="#">처음으로</a>}
+      {!className.includes('splash') && <a className="home" href="#">{t('처음으로', 'Home')}</a>}
+      <button type="button" className="lang" onClick={toggleLang} aria-label={t('Switch to English', '한국어로 바꾸기')}>{t('EN', '한')}</button>
       <StarDust />
     </section>
   );

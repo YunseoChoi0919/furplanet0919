@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { useEffect, useRef } from 'react';
 import { initPlanet } from './planetScene.js';
 
@@ -9,5 +10,5 @@ export default function Planet() {
     const cleanup = initPlanet(holder);
     return () => { cleanup(); holder.replaceChildren(); };
   }, []);
-  return <div id="planet" ref={ref} role="img" aria-label="털 행성 둘레를 걷는 강아지와 고양이" />;
+  return <div id="planet" ref={ref} role="img" aria-label={t('털 행성 둘레를 걷는 강아지와 고양이', 'A dog and a cat walking around a fur planet')} />;
 }

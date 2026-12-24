@@ -65,9 +65,10 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 .meta { margin-top: -6px; text-align: center; font-size: 1.1rem; overflow-wrap: anywhere; }
 .planet-card .open { display: block; width: 100%; text-decoration: none; color: inherit; }
 .planet-card .mine { font-size: .85rem; color: var(--lavender); white-space: nowrap; }
-/* 수정 버튼: 털뭉치 곁을 둥실둥실 도는 작은 위성 */
-.planet-card .moon { position: absolute; top: -12px; left: calc(100% - 6px); width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: #2d2a3a; color: var(--cream); font-size: .85rem; text-decoration: none; box-shadow: var(--glow); animation: orbit-bob 3s ease-in-out var(--delay) infinite alternate; }
-.planet-card .moon.left { left: auto; right: calc(100% - 6px); }
+/* edit 위성과 reset 버튼의 둥실둥실 */
+.planet-card .title { position: relative; max-width: 100%; margin-top: -6px; }
+.planet-card a.meta { display: block; margin: 0; color: inherit; text-decoration: none; }
+.planet-card .moon { position: absolute; left: calc(100% + 9px); top: 50%; width: 28px; height: 28px; margin-top: -14px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: #2d2a3a; color: var(--cream); font-size: .75rem; text-decoration: none; box-shadow: var(--glow); animation: orbit-bob 3s ease-in-out infinite alternate; }
 .planet-card .moon::after { content: ''; position: absolute; inset: -7px; } /* 작아도 누르기 쉽게 */
 @keyframes orbit-bob {
   from { transform: translate(-3px, -5px); }
@@ -137,4 +138,12 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 
 /* 만들기 화면: 털 행성 우상단의 reset */
 .preview { position: relative; }
-.screen .preview .reset { position: absolute; top: 0; right: 0; z-index: 2; width: auto; min-height: 0; margin: 0; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(27, 26, 36, .6); color: var(--cream); font: inherit; font-size: .95rem; cursor: pointer; }
+/* edit 위성 버튼과 같은 모양: 작은 원, 은은한 빛, 둥실둥실 */
+.screen .preview .reset { position: absolute; top: 4px; right: 6px; z-index: 2; width: 36px; height: 36px; min-height: 0; margin: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: #2d2a3a; color: var(--cream); font: inherit; font-size: .8rem; box-shadow: var(--glow); cursor: pointer; animation: orbit-bob 3s ease-in-out infinite alternate; }
+.screen .preview .reset::after { content: ''; position: absolute; inset: -6px; } /* 작아도 누르기 쉽게 */
+@media (prefers-reduced-motion: reduce) { .screen .preview .reset { animation: none; } }
+/* 수정 화면 좌상단의 닫기(X) */
+.screen .preview .close { position: absolute; top: 4px; left: 6px; z-index: 2; width: 36px; height: 36px; min-height: 0; margin: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: rgba(27, 26, 36, .75); color: var(--cream); font: 1rem sans-serif; cursor: pointer; }
+
+/* 좌하단 언어 전환 버튼 ('처음으로'와 마주 보게) */
+.screen .lang { position: fixed; left: max(14px, calc(50% - 226px)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; width: auto; min-width: 44px; min-height: 0; margin: 0; padding: 8px 12px; border: 1px solid rgba(255, 246, 236, .28); border-radius: 999px; background: rgba(27, 26, 36, .75); color: #fff6ec; font: 1rem 'Heejoy', sans-serif; cursor: pointer; }

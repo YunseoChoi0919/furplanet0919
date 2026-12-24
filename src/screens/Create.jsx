@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { useEffect, useState } from 'react';
 import Screen from '../components/Screen.jsx';
 import SaveDialog from '../components/SaveDialog.jsx';
@@ -17,7 +18,23 @@ export default function Create({ editId }) {
   const [shape, setShape] = useState(DEFAULT_SHAPE);
   const [seed, setSeed] = useState(randomSeed);   // 털 결 방향
   const [fur, setFur] = useState(null);       // 수정 중인 내 털뭉치
-  const [status, setStatus] = useState(editId ? '털뭉치를 불러오는 중…' : '');
+  const [status, setStatus] = useState(editId ? t('털뭉치를 불러오는 중…', 'Loading your fur planet…') : '');
+
+  const [round, setRound] = useState(0);      // reset하면 올라가서 사진 올리기 칸을 비움
+
+  // 저장해 둔 값으로 채우기
+  const restore = saved => {
+    setPattern(saved.settings?.pattern ?? null);
+    setShape({ ...DEFAULT_SHAPE, ...saved.settings?.shape });
+    setSeed(seedOf(saved));
+  };
+
+  // reset: 수정 중이면 마지막으로 저장한 모습으로, 새로 만들 때는 털 모양만 기본값으로
+  const reset = () => {
+    if (!fur) return setShape(DEFAULT_SHAPE);
+    restore(fur);
+    setRound(n => n + 1);
+  };
 
   // 수정: 저장해 둔 값을 불러와서 채움
   useEffect(() => {
@@ -27,14 +44,12 @@ export default function Create({ editId }) {
       .then(furs => {
         if (!alive) return;
         const mine = furs.find(f => f.id === editId && f.is_mine);
-        if (!mine) return setStatus('수정할 수 있는 털뭉치가 아니에요');
+        if (!mine) return setStatus(t('수정할 수 있는 털뭉치가 아니에요', 'You cannot edit this fur planet'));
         setFur(mine);
-        setPattern(mine.settings?.pattern ?? null);
-        setShape({ ...DEFAULT_SHAPE, ...mine.settings?.shape });
-        setSeed(seedOf(mine));
+        restore(mine);
         setStatus('');
       })
-      .catch(error => { console.error(error); if (alive) setStatus('털뭉치를 불러오지 못했어요'); });
+      .catch(error => { console.error(error); if (alive) setStatus(t('털뭉치를 불러오지 못했어요', 'Could not load the fur planet')); });
     return () => { alive = false; };
   }, [editId]);
 
@@ -50,16 +65,17 @@ export default function Create({ editId }) {
   return (
     <Screen active={fur ? 'my' : 'create'}>
       <div className="preview">
-        {/* 털 모양(슬라이더 값)을 기본으로 */}
-        <button type="button" className="reset" onClick={() => setShape(DEFAULT_SHAPE)}>reset</button>
-        <PatternPreview pattern={pattern} shape={shape} seed={seed} title="새 털뭉치 미리보기" />
+        {/* 수정 중: 저장하지 않고 MY로 돌아가기 */}
+        {fur && <button type="button" className="close" aria-label={t('수정 닫기', 'Close editing')} onClick={() => go('my')}>✕</button>}
+        <button type="button" className="reset" onClick={reset}>reset</button>
+        <PatternPreview pattern={pattern} shape={shape} seed={seed} title={t('새 털뭉치 미리보기', 'New fur planet preview')} />
       </div>
 
-      <PhotoPattern pattern={pattern} onChange={setPattern} />
+      <PhotoPattern key={round} pattern={pattern} onChange={setPattern} />
 
       <ShapeControls shape={shape} onChange={setShape} />
 
-      <button className="primary" onClick={() => setSaving(true)}>{fur ? '수정 저장' : '저장하기'}</button>
+      <button className="primary" onClick={() => setSaving(true)}>{fur ? t('수정 저장', 'Save changes') : t('저장하기', 'Save')}</button>
       {saving && <SaveDialog user={getUser()} fur={fur} settings={packSettings(pattern, shape, seed)} onClose={() => setSaving(false)} onSaved={isPublic => go(isPublic ? 'gallery' : 'my')} />}
     </Screen>
   );

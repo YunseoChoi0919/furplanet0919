@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { useEffect, useState } from 'react';
 import Screen from '../components/Screen.jsx';
 import { getUser, logout } from '../auth.js';
@@ -52,6 +53,14 @@ function shuffle(items) {
   return out;
 }
 
+// 쓰다듬기 화면(fur.html)에 넘길 값
+function remember(f) {
+  sessionStorage.setItem(`furSettings:${f.id}`, JSON.stringify(f.settings ?? {}));
+  sessionStorage.setItem(`furName:${f.id}`, f.name);
+  sessionStorage.setItem(`furDate:${f.id}`, f.created_at ?? '');
+  sessionStorage.setItem(`furMine:${f.id}`, f.is_mine ? '1' : '');
+}
+
 export default function Gallery({ onlyMine }) {
   const user = getUser(); // 없으면 구경 모드
   const [furs, setFurs] = useState(null); // null이면 불러오는 중
@@ -67,37 +76,32 @@ export default function Gallery({ onlyMine }) {
 
   const list = furs?.filter(f => onlyMine ? f.is_mine : f.is_public) ?? [];
   const { placed, height } = scatter(list);
-  const status = failed ? '갤러리를 불러오지 못했어요'
-    : !furs ? '털뭉치를 찾는 중…'
-    : list.length === 0 ? (onlyMine ? '아직 만든 털뭉치가 없어요' : '아직 털뭉치가 없어요') : '';
+  const status = failed ? t('갤러리를 불러오지 못했어요', 'Could not load the galaxy')
+    : !furs ? t('털뭉치를 찾는 중…', 'Looking for fur planets…')
+    : list.length === 0 ? (onlyMine ? t('아직 만든 털뭉치가 없어요', 'You have no fur planets yet') : t('아직 털뭉치가 없어요', 'No fur planets yet')) : '';
 
   return (
     <Screen active={onlyMine ? 'my' : 'gallery'}>
       <div className="who">
-        <span>{user ? `${user}님 안녕하세요!` : '털뭉치 구경 중이에요'}</span>
+        <span>{user ? t(`${user}님 안녕하세요!`, `Hello, ${user}!`) : t('털뭉치 구경 중이에요', 'Just browsing')}</span>
         {user
-          ? <button className="link" onClick={logout}>로그아웃</button>
-          : <button className="link" onClick={() => go('login')}>아이디로 들어가기</button>}
+          ? <button className="link" onClick={logout}>{t('로그아웃', 'Log out')}</button>
+          : <button className="link" onClick={() => go('login')}>{t('아이디로 들어가기', 'Log in with ID')}</button>}
       </div>
       <div className="space" style={{ aspectRatio: placed.length ? `${WIDTH} / ${height}` : undefined }}>
         {status && <div className="empty">{status}</div>}
         {placed.map(({ fur: f, size, x, y, time, delay, tilt }) => (
           <div key={f.id} className={`planet-card${f.id % 3 === 0 ? ' ringed' : ''}`}
             style={{ width: `${size / WIDTH * 100}%`, left: `${x / WIDTH * 100}%`, top: `${y / height * 100}%`, '--time': `${time}s`, '--delay': `${delay}s`, '--tilt': `${tilt}deg` }}>
-            <a className="open" href={`fur.html?id=${f.id}`}
-              onClick={() => {
-                sessionStorage.setItem(`furSettings:${f.id}`, JSON.stringify(f.settings ?? {}));
-                sessionStorage.setItem(`furName:${f.id}`, f.name);
-                sessionStorage.setItem(`furDate:${f.id}`, f.created_at ?? '');
-              }}>
+            <a className="open" href={`fur.html?id=${f.id}`} onClick={() => remember(f)} aria-label={f.name}>
               <div className="thumb"><FurImage settings={f.settings} /></div>
-              <div className="meta">{f.name}</div>
             </a>
-            {f.is_mine && <small className="mine">{f.is_public ? '공개' : '비공개'}</small>}
-            {/* MY에서는 수정 버튼이 위성처럼 곁에 떠 있음. 행성이 화면 오른쪽이면 왼쪽에 */}
-            {onlyMine && (
-              <a className={`moon${x + size / 2 > WIDTH / 2 ? ' left' : ''}`} href={`#edit-${f.id}`} aria-label={`${f.name} 수정`}>edit</a>
-            )}
+            {/* 이름. MY에서는 바로 옆에 edit 위성 */}
+            <div className="title">
+              <a className="meta" href={`fur.html?id=${f.id}`} onClick={() => remember(f)}>{f.name}</a>
+              {onlyMine && <a className="moon" href={`#edit-${f.id}`} aria-label={t(`${f.name} 수정`, `Edit ${f.name}`)}>edit</a>}
+            </div>
+            {f.is_mine && <small className="mine">{f.is_public ? t('공개', 'Public') : t('비공개', 'Private')}</small>}
           </div>
         ))}
       </div>
