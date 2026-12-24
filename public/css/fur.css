@@ -5,7 +5,7 @@
 }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #191919; }
 canvas { display: block; touch-action: none; }
-.topbar { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: min(100%, 480px); box-sizing: border-box; z-index: 10; display: flex; gap: 4px; padding: 10px 12px; border-bottom: 1px solid rgba(255, 246, 236, .28); background: rgba(27, 26, 36, .7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.topbar { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: min(100%, 480px); box-sizing: border-box; z-index: 10; display: flex; gap: 4px; padding: 10px 12px; background: rgba(27, 26, 36, .7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .topbar a:first-child { margin-right: auto; } /* 갤러리는 왼쪽, 나머지는 오른쪽 */
 .topbar a { position: relative; isolation: isolate; padding: 8px 16px; font: 19px 'Heejoy', sans-serif; color: #fff6ec; text-decoration: none; }
 .topbar a::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 999px; background: radial-gradient(ellipse, rgba(217, 165, 150, .75), rgba(179, 169, 196, .35) 55%, transparent 75%); filter: blur(7px); opacity: 0; transition: opacity .25s; }
