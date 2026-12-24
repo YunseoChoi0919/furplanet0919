@@ -411,9 +411,28 @@ function updateFur({ inside, px, py, mvx, mvy }) {
 }
 
 // ── 그리기 ──
+// 단색 털만: 어두운 색이면 피부도 어둡게, 털 끝은 살짝 밝게 (결이 보이게). 얼룩이 있으면 그대로 둠
+const brightness = c => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+const solidColor = () => (photoPattern?.palette.length === 1 ? photoPattern.palette[0] : null);
+const DARK = 100;          // 털 끝 밝기가 이보다 낮으면 어두운 색
+const TIP_LIFT = 0.25;     // 검정에 가까울 때 털 끝에 섞는 흰색의 비율
+
+function skinColor() {
+  const solid = solidColor();
+  if (!solid) return SKIN_RGB;
+  const shade = Math.min(1, brightness(solid.root) / brightness(FUR_ROOT));
+  return SKIN_RGB.map((v, ch) => Math.round((v * shade + solid.root[ch]) / 2));  // 어둡게 한 살색과 뿌리색의 중간
+}
+
+function tipColor(color) {
+  if (!solidColor()) return color.tip;
+  const lift = TIP_LIFT * Math.max(0, 1 - brightness(color.tip) / DARK);  // 어두울수록 많이
+  return color.tip.map(v => v + (255 - v) * lift);
+}
+
 function drawSkin() {
   const ctx = drawingContext, cx = width / 2, cy = height / 2;
-  const rgb = SKIN_RGB.join(',');
+  const rgb = skinColor().join(',');
   const inner = Math.max(0, Math.min(furRadius - 1, furRadius * (1 - P.skinFade)));
   const grad = ctx.createRadialGradient(cx, cy, inner, cx, cy, furRadius);
   grad.addColorStop(0, `rgba(${rgb},1)`);
@@ -436,7 +455,8 @@ function renderFurLayer(layer, under) {
       const level = lerp(FUR_SHADE_MIN, 1, (b % SHADE_LEVELS) / (SHADE_LEVELS - 1));
       const bright = level * (under ? UNDERCOAT_DARKEN : 1);
       const photoColor = photoPattern?.palette[Math.floor(b / SHADE_LEVELS)];
-      const furColor = (ch) => Math.floor(bright * (photoColor ? lerp(photoColor.root[ch], photoColor.tip[ch], k) : lerp(
+      const photoTip = photoColor && tipColor(photoColor);
+      const furColor = (ch) => Math.floor(bright * (photoColor ? lerp(photoColor.root[ch], photoTip[ch], k) : lerp(
         lerp(FUR_ROOT[ch], FUR_TIP[ch], k),
         lerp(CHECK_ROOT[ch], CHECK_TIP[ch], k),
         alt

@@ -3,7 +3,7 @@ import Screen from '../components/Screen.jsx';
 import SaveDialog from '../components/SaveDialog.jsx';
 import PhotoPattern from '../pattern/PhotoPattern.jsx';
 import PatternPreview from '../pattern/PatternPreview.jsx';
-import ShapeControls, { DEFAULT_SHAPE } from '../pattern/ShapeControls.jsx';
+import ShapeControls, { DEFAULT_SHAPE, randomShape, shapeOf } from '../pattern/ShapeControls.jsx';
 import '../pattern/PhotoPattern.css';
 import { packSettings } from '../pattern/packSettings.js';
 import { getUser } from '../auth.js';
@@ -14,7 +14,7 @@ import { go } from '../App.jsx';
 export default function Create({ editId }) {
   const [saving, setSaving] = useState(false);
   const [pattern, setPattern] = useState(null);
-  const [shape, setShape] = useState(DEFAULT_SHAPE);
+  const [shape, setShape] = useState(() => (editId ? DEFAULT_SHAPE : randomShape())); // 새로 만들 땐 무작위로 시작
   const [fur, setFur] = useState(null);       // 수정 중인 내 털뭉치
   const [status, setStatus] = useState(editId ? '털뭉치를 불러오는 중…' : '');
 
@@ -29,7 +29,7 @@ export default function Create({ editId }) {
         if (!mine) return setStatus('수정할 수 있는 털뭉치가 아니에요');
         setFur(mine);
         setPattern(mine.settings?.pattern ?? null);
-        setShape({ ...DEFAULT_SHAPE, ...mine.settings?.shape });
+        setShape(shapeOf(mine));
         setStatus('');
       })
       .catch(error => { console.error(error); if (alive) setStatus('털뭉치를 불러오지 못했어요'); });
