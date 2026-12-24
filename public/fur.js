@@ -8,8 +8,9 @@
 // 무늬: fur_pattern.svg를 에디터에 업로드하면 그 모양대로, 없으면 바둑판무늬로 나옴
 
 // ── 털 구조 ──
-const SURFACE_COUNT = 11000;     // 표면털 가닥 수
-const UNDER_COUNT = 11550;       // 바탕털 가닥 수
+const MAX_DENSITY = 1.5;         // 밀도를 올릴 수 있는 최대 배율 (이만큼 미리 만들어 두고 일부만 그림)
+const SURFACE_COUNT = 11000 * MAX_DENSITY;     // 표면털 가닥 수
+const UNDER_COUNT = 11550 * MAX_DENSITY;       // 바탕털 가닥 수
 const TOTAL = SURFACE_COUNT + UNDER_COUNT;
 const SEGMENTS = 12;             // 한 가닥의 마디 수
 const STRIDE = SEGMENTS + 1;
@@ -98,6 +99,10 @@ const PAT_W = 512, PAT_H = 384;
 let photoPattern = null;
 const COLOR_SLOTS = 5;           // 무늬에 쓸 수 있는 색의 수
 
+// 만들기 화면에서 고른 털 모양 (기본값의 몇 배인지). 속털·겉털에 똑같이 적용
+let furShape = { length: 1, curl: 1, density: 1, width: 1 };
+const active = new Uint8Array(TOTAL);   // 지금 밀도에서 그리는 가닥은 1
+
 let patMask = null;              // SVG에서 만든 무늬 마스크 (1 = 칠해진 영역)
 
 let flowT = 0;
@@ -142,6 +147,7 @@ function setupPreview() {
   addEventListener('message', e => {
     if (e.source !== parent || e.origin !== location.origin || e.data?.type !== 'fur-pattern') return;
     photoPattern = e.data.pattern;
+    furShape = e.data.shape;
     assignPattern();
   });
   parent.postMessage({ type: 'fur-ready' }, location.origin);
@@ -238,7 +244,8 @@ function assignPattern() {
       p = (Math.floor(wx / cell) + Math.floor(wy / cell)) & 1;
     }
     const layer = i >= SURFACE_COUNT ? underBuckets : surfaceBuckets;
-    layer[p * SHADE_LEVELS + shadeIdx[i]].push(i);
+    active[i] = (i * 0.6180339887) % 1 < furShape.density / MAX_DENSITY ? 1 : 0;  // 고르게 골라냄
+    if (active[i]) layer[p * SHADE_LEVELS + shadeIdx[i]].push(i);
   });
 }
 
@@ -308,7 +315,10 @@ function updateFur({ inside, px, py, mvx, mvy }) {
   flowT += P.flow;
   for (const g of clumps) g.angle = noise(g.x * 0.004 / S, g.y * 0.004 / S, flowT) * TWO_PI * 2;
 
+  const curl = furShape.curl, cycles = 1 + Math.max(0, curl - 1) * 0.5;  // 많이 곱슬하면 굴곡 횟수도 늘림
+
   ALL_STRANDS.forEach((i) => {
+    if (!active[i]) return;
     const x0 = rootX[i], y0 = rootY[i];
     const under = i >= SURFACE_COUNT;
     const guide = clumps[clumpId[i]];
@@ -337,7 +347,7 @@ function updateFur({ inside, px, py, mvx, mvy }) {
       Math.cos(base) * (1 - w) + dirX[i] * w
     );
     const wind = Math.sin(frameCount * P.windSpeed + x0 * 0.05 / S) * P.wind;
-    const segLen = lens[i] * segK * S;
+    const segLen = lens[i] * furShape.length * segK * S;
 
     // 뿌리부터 마디를 하나씩 이어 붙임
     let x = x0, y = y0, o = i * STRIDE;
@@ -345,8 +355,8 @@ function updateFur({ inside, px, py, mvx, mvy }) {
     for (let s = 0; s < SEGMENTS; s++) {
       const u = (s + 0.5) * segK;
       const bend = under
-        ? P.uCurl * curlK[i] * u + P.uWave * Math.sin(TWO_PI * P.uCycles * u + curlPhase[i])
-        : P.sWave * (Math.sin(TWO_PI * P.sCycles * u + guide.phase) - Math.sin(guide.phase))
+        ? P.uCurl * curlK[i] * u * curl + P.uWave * curl * Math.sin(TWO_PI * P.uCycles * cycles * u + curlPhase[i])
+        : P.sWave * curl * (Math.sin(TWO_PI * P.sCycles * cycles * u + guide.phase) - Math.sin(guide.phase))
           + P.sBend * guide.bend * u;
       const dir = angle + bend * (1 - 0.45 * w) + wind * u;
       x += Math.cos(dir) * segLen;
@@ -377,7 +387,7 @@ function renderFurLayer(layer, under) {
   ctx.lineCap = 'round';
   ALL_SEGMENTS.forEach((s) => {
     const k = s / SEGMENTS;   // 0 = 뿌리, 1 = 끝
-    ctx.lineWidth = (under ? P.uWidth * (1 - k) + 0.18 : P.sWidth * (1 - k) + 0.3) * S;
+    ctx.lineWidth = (under ? P.uWidth * (1 - k) + 0.18 : P.sWidth * (1 - k) + 0.3) * furShape.width * S;
     layer.forEach((strands, b) => {
       if (strands.length === 0) return;
       const alt = b >= SHADE_LEVELS ? P.checkStrength : 0;   // 무늬 칸이면 베이지 쪽으로

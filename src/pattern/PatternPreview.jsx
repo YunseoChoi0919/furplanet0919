@@ -18,26 +18,26 @@ function relayPointer(el) {
   inner.addEventListener('touchcancel', end);
 }
 
-export default function PatternPreview({ pattern, title }) {
-  const frame = useRef(null), latest = useRef(pattern), ready = useRef(false);
+export default function PatternPreview({ pattern, shape, title }) {
+  const frame = useRef(null), latest = useRef({ pattern, shape }), ready = useRef(false);
 
-  const send = () => frame.current?.contentWindow.postMessage({ type: 'fur-pattern', pattern: latest.current }, location.origin);
+  const send = () => frame.current?.contentWindow.postMessage({ type: 'fur-pattern', ...latest.current }, location.origin);
 
   useEffect(() => {
     const receive = e => {
       if (e.source !== frame.current?.contentWindow || e.data?.type !== 'fur-ready') return;
       ready.current = true;
       relayPointer(frame.current);
-      if (latest.current) send();   // 준비되기 전에 고른 무늬가 있으면 보냄
+      send();   // 준비되기 전에 고른 값이 있을 수 있으므로 보냄
     };
     addEventListener('message', receive);
     return () => removeEventListener('message', receive);
   }, []);
 
   useEffect(() => {
-    latest.current = pattern;
+    latest.current = { pattern, shape };
     if (ready.current) send();
-  }, [pattern]);
+  }, [pattern, shape]);
 
   return <iframe ref={frame} src="fur.html?preview" title={title} />;
 }
