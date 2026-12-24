@@ -46,3 +46,8 @@
 @media (prefers-reduced-motion: reduce) {
   .splash .sprinkle { display: none; }
 }
+
+/* 휴대폰: 털 행성을 조금 더 위로 (아래 칸 숫자를 키울수록 올라감) */
+@media (pointer: coarse) {
+  .splash .center { grid-template-rows: 1fr auto 2.2fr; }
+}
