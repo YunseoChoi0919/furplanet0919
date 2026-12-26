@@ -76,8 +76,8 @@ export default function Create({ editId }) {
 
       <ShapeControls shape={shape} onChange={setShape} />
 
-      <button className="primary" onClick={() => setSaving(true)}>{fur ? t('수정 저장', 'Save changes') : t('저장하기', 'Save')}</button>
-      {fur && <button type="button" className="link" onClick={() => setDeleting(true)}>{t('삭제하기', 'Delete')}</button>}
+      <button className={fur ? 'primary wavy' : 'primary'} onClick={() => setSaving(true)}>{fur ? t('수정 저장', 'Save changes') : t('저장하기', 'Save')}</button>
+      {fur && <button type="button" className="link delete" onClick={() => setDeleting(true)}>{t('삭제하기', 'Delete')}</button>}
       {saving && (
         <SaveDialog user={getUser()} fur={fur} settings={packSettings(pattern, shape, seed)}
           onClose={() => setSaving(false)} onSaved={isPublic => go(isPublic ? 'gallery' : 'my')} />

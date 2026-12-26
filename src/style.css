@@ -24,7 +24,10 @@ button:hover, .btn:hover { opacity: .7; }
 button:active, .btn:active { transform: translateY(3px); }
 button.primary { font-size: 1.35rem; padding: 16px; }
 .full { width: 100%; }
+/* 수정 저장 물결 밑줄. 글자 너비만큼만 */
+button.wavy { align-self: center; margin-top: 20px; padding: 12px 6px 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5 Q5 0 10 5 T20 5' fill='none' stroke='%23b3a9c4' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x left bottom; }
 .link { opacity: .65; font-size: 1rem; }
+.link.delete { margin-top: 40px; }
 
 /* 입력칸 꼬불꼬불 밑줄 */
 input { font: inherit; font-size: 1.15rem; width: 180px; align-self: center; padding: 12px 4px 16px; margin-bottom: 4px; border: none; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5 Q5 0 10 5 T20 5' fill='none' stroke='%23b3a9c4' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x left bottom; color: var(--cream); text-align: center; }

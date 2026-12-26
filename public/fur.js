@@ -160,6 +160,7 @@ function setupLang() {
     set('.topbar .make', '털뭉치 행성 만들기', 'New Planet');
     set('.home', '처음으로', 'Home');
     set('.lang', 'EN', '한');
+    set('.fur-hint', '털뭉치를 쓰다듬을 수 있어요.', 'You can pet this fur planet.');
     const date = document.querySelector('.fur-date');
     if (date.dataset.day) date.textContent = (en ? 'Created ' : '생성일 ') + date.dataset.day;
   };
@@ -214,7 +215,7 @@ function setupThumb() {
 
 function setupPreview() {
   // 미리보기에서는 털만 보이게
-  for (const el of document.querySelectorAll('.topbar, .space, .home, .lang, .fur-title')) el.remove();
+  for (const el of document.querySelectorAll('.topbar, .space, .home, .lang, .fur-title, .fur-hint')) el.remove();
   document.documentElement.style.background = document.body.style.background = 'transparent';
   addEventListener('message', e => {
     if (e.source !== parent || e.origin !== location.origin || e.data?.type !== 'fur-pattern') return;
@@ -242,8 +243,15 @@ function draw() {
   renderFurLayer(surfaceBuckets, false);
 }
 
+// 안내 문구를 털뭉치 바로 밑에 (털이 길수록 더 아래로)
+function placeHint() {
+  const hint = document.querySelector('.fur-hint');
+  if (hint) hint.style.top = `${height / 2 + furRadius * (1 + 0.25 * furShape.length) + 16}px`;
+}
+
 function createFur() {
   furRadius = fitRadius();
+  placeHint();
   const R = furRadius, left = width / 2 - R, top = height / 2 - R;
 
   // 뭉치 중심은 격자 칸마다 하나씩, 위치를 살짝 흔들어서
@@ -512,6 +520,7 @@ function windowResized() {
   const oldW = width, oldH = height, oldR = furRadius;
   resizeCanvas(frameWidth(), windowHeight);
   furRadius = fitRadius();
+  placeHint();
   const ratio = furRadius / oldR;
   for (let i = 0; i < TOTAL; i++) {
     rootX[i] = width / 2 + (rootX[i] - oldW / 2) * ratio;

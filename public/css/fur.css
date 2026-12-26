@@ -57,6 +57,7 @@ canvas { display: block; touch-action: none; }
 .fur-title { position: fixed; top: 86px; left: 50%; transform: translateX(-50%); width: min(90%, 440px); z-index: 5; pointer-events: none; text-align: center; color: #fff6ec; font-family: 'Heejoy', sans-serif; }
 .fur-name { margin: 0; font: 1.8rem 'Heejoy', sans-serif; overflow-wrap: anywhere; text-shadow: 0 0 10px rgba(217, 165, 150, .55), 0 0 28px rgba(179, 169, 196, .7); }
 .fur-date { margin: 4px 0 0; font-size: .95rem; color: #b3a9c4; }
+.fur-hint { position: fixed; left: 50%; transform: translateX(-50%); z-index: 5; margin: 0; white-space: nowrap; pointer-events: none; font: 1.14rem 'Heejoy', sans-serif; color: #fff6ec; opacity: .7; }
 
 /* 좌하단 언어 전환 버튼 ('처음으로'와 마주 보게) */
 .lang { position: fixed; left: max(14px, calc(50% - 226px)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; width: auto; min-width: 44px; min-height: 0; margin: 0; padding: 8px 12px; border: 1px solid rgba(255, 246, 236, .28); border-radius: 999px; background: rgba(27, 26, 36, .75); color: #fff6ec; font: 1rem 'Heejoy', sans-serif; cursor: pointer; }

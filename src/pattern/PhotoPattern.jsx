@@ -113,7 +113,7 @@ export default function PhotoPattern({ pattern, onChange }) {
             ))}
           </div>
           <small className="pattern-hint">{t('동그라미를 누르면 색을 바꿀 수 있어요', 'Tap a circle to change the color')}</small>
-          {!photo && <button type="button" className="link" onClick={clear}>{pattern.size === 1 ? t('단색 빼기', 'Remove color') : t('무늬 빼기', 'Remove pattern')}</button>}
+          {!photo && pattern.size === 1 && <button type="button" className="link" onClick={clear}>{t('단색 빼기', 'Remove color')}</button>}
         </>
       )}
 
