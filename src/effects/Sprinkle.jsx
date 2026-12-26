@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-// 옅게 흩뿌려져 둥실둥실 떠 있는 별가루
+// 첫 화면에 둥실둥실 떠 있는 별가루
 const COUNT = 60;
 const OPACITY = 0.45; // 가장 진한 별의 진하기 (0~1)
 const COLORS = ['#fff6ec', '#d9a596', '#b3a9c4'];
@@ -8,7 +8,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 const makeDust = () => {
   const size = 2 + Math.random() ** 2 * 6;
-  const duration = rand(3, 7); // 한 번 떠올랐다 내려오는 절반 시간(초)
+  const duration = rand(3, 7);
   return {
     left: `${rand(0, 100)}%`,
     top: `${rand(0, 100)}%`,

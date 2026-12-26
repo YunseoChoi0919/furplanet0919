@@ -1,8 +1,8 @@
-import { t } from '../i18n.js';
 import { useEffect, useRef } from 'react';
 import { initPlanet } from './planetScene.js';
+import { t } from '../i18n.js';
 
-// 털 행성과 강아지·고양이. 애니메이션은 planetScene.js가 SVG를 직접 움직인다
+// 첫 화면의 털 행성. 움직이는 부분은 planetScene.js
 export default function Planet() {
   const ref = useRef(null);
   useEffect(() => {

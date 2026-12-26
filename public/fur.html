@@ -10,7 +10,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
 </head>
 <body>
-  <!-- 앱과 같은 우주 배경과 떠다니는 입자 (src/theme.css, src/effects/Particles.jsx와 같은 모양) -->
+  <!-- 우주 배경. React를 안 쓰는 페이지라 Particles.jsx를 여기에 다시 씀 -->
   <div class="space" aria-hidden="true"></div>
   <script>
     const rand = (a, b) => a + Math.random() * (b - a);
@@ -22,13 +22,12 @@
       document.querySelector('.space').append(dot);
     }
   </script>
-  <!-- 앱의 상단 메뉴와 같은 모양 (src/components/NavBar.jsx) -->
+  <!-- 상단 메뉴 (NavBar.jsx랑 똑같이 맞춰야 함) -->
   <nav class="topbar">
     <a href="index.html#gallery">Galaxy</a>
     <a href="index.html#my">MY</a>
     <a class="make" href="index.html#create">털뭉치 행성 만들기</a>
   </nav>
-  <!-- 앱 화면과 같은 위치에서 위성이 이어 돌도록 (NavBar.jsx와 같은 계산) -->
   <script>document.querySelector('.topbar').style.setProperty('--orbit', `-${Date.now() % 4000}ms`);</script>
   <a class="home" href="index.html">처음으로</a>
   <button type="button" class="lang">EN</button>

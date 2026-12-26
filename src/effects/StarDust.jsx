@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-// 마우스(손가락)를 따라 별가루가 계속 흩날리는 효과
+// 마우스나 손가락을 따라다니는 별가루
 const COLORS = ['#fff6ec', '#d9a596', '#b3a9c4', '#a3bdb2'];
 const IDLE_RATE = 12; // 가만히 있을 때 초당 별 개수
 const MOVE_RATE = 0.25; // 움직인 거리 1px당 별 개수
@@ -8,12 +8,12 @@ const MAX = 300;
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
-// 별마다 조금씩 다른 별 모양을 만든다: 갈래 수(4~6)와 길이가 제각각
+// 별 모양은 하나하나 조금씩 다르게 (뿔 4~6개)
 function makeShape() {
   const n = Math.floor(rand(4, 7));
   return Array.from({ length: n * 2 }, (_, i) => {
     const a = (i + rand(-0.2, 0.2)) * Math.PI / n;
-    const len = i % 2 ? rand(0.25, 0.4) : rand(0.8, 1.5); // 뾰족한 끝과 안쪽을 번갈아
+    const len = i % 2 ? rand(0.25, 0.4) : rand(0.8, 1.5);   // 뾰족한 곳, 들어간 곳 번갈아
     return [Math.cos(a) * len, Math.sin(a) * len];
   });
 }
@@ -47,17 +47,16 @@ export default function StarDust() {
       if (pointer) pending += Math.hypot(x - pointer.x, y - pointer.y) * MOVE_RATE;
       pointer = { x, y };
     };
-    // 손가락은 터치 이벤트로 따라감: 화면이 스크롤되면 포인터 이벤트는 끊기기 때문
+    // 터치는 따로 받음. pointer 이벤트는 스크롤하면 끊겨버림
     const move = e => { if (e.pointerType !== 'touch') follow(e.clientX, e.clientY); };
     const touch = e => follow(e.touches[0].clientX, e.touches[0].clientY);
     const touchEnd = e => { if (!e.touches.length) pointer = null; };
-    // 마우스가 창을 벗어나거나 펜을 떼면 멈춘다
     const leave = e => { if (e.pointerType !== 'touch' && (e.type !== 'pointerup' || e.pointerType !== 'mouse')) pointer = null; };
-    // 끼워 넣은 화면(만들기의 털) 위에서의 움직임은 이 이벤트로 전달받음
+    // 만들기 화면의 털(iframe) 위에서는 이 이벤트로 위치가 넘어옴
     const remote = e => { if (e.detail) follow(e.detail.x, e.detail.y); else pointer = null; };
 
     const spawn = () => {
-      // 대부분은 가까이, 가끔은 멀리 튄다
+      // 가끔 멀리 튀는 게 섞이도록 제곱
       const dist = Math.random() ** 2 * 34, dir = rand(0, Math.PI * 2), speed = rand(5, 55);
       const heading = rand(0, Math.PI * 2);
       stars.push({
@@ -65,7 +64,7 @@ export default function StarDust() {
         y: pointer.y + Math.sin(dir) * dist,
         vx: Math.cos(heading) * speed,
         vy: Math.sin(heading) * speed,
-        r: 2.5 + Math.random() ** 2.5 * 8, // 작은 것이 많고 큰 것은 드물게
+        r: 2.5 + Math.random() ** 2.5 * 8,   // 큰 별은 드물게
         shape: makeShape(),
         angle: rand(0, Math.PI * 2),
         spin: rand(-3, 3),
@@ -95,7 +94,7 @@ export default function StarDust() {
         s.vy += s.gravity * dt;
         s.angle += s.spin * dt;
         s.phase += s.twinkle * dt;
-        ctx.globalAlpha = s.life * (0.65 + 0.35 * Math.sin(s.phase)); // 반짝임
+        ctx.globalAlpha = s.life * (0.65 + 0.35 * Math.sin(s.phase));   // 반짝반짝
         ctx.fillStyle = ctx.shadowColor = s.color;
         ctx.shadowBlur = 8;
         drawStar(ctx, s, s.r * (0.4 + s.life * 0.6));

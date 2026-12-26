@@ -1,19 +1,19 @@
-// 사진에서 색과 얼룩을 뽑는 계산만 담당 (화면과 무관)
-// 순서: 흐리게 하기 → Lab 색으로 바꾸기 → k-means로 대표색 찾기 → 얼룩 지도 정리
+// 사진에서 털 색이랑 무늬 뽑기
+// 흐리게 -> Lab 색으로 바꾸기 -> k-means로 대표색 -> 잡티 정리
 
-export const N = 128;           // 분석할 사진의 가로·세로 픽셀 수
+export const N = 128;           // 사진을 128x128로 줄여서 계산
 export const MAX_COLORS = 5;
 
-const MERGE_DISTANCE = 10;      // 이보다 비슷한 색은 하나로 합침
-const LIGHT_WEIGHT = 0.5;       // 밝기 차이를 절반만 반영 (그림자 대책)
+const MERGE_DISTANCE = 10;      // 이것보다 비슷하면 같은 색으로
+const LIGHT_WEIGHT = 0.5;       // 그림자가 다른 색으로 잡혀서 밝기는 반만 봄
 
-const PIXELS = Array.from({ length: N * N }, (_, i) => i);   // 모든 픽셀 번호
-const INSIDE = PIXELS.filter(i => {                          // 원 안의 픽셀 번호
+const PIXELS = Array.from({ length: N * N }, (_, i) => i);
+const INSIDE = PIXELS.filter(i => {   // 동그라미 안쪽만
   const x = (i % N) - N / 2, y = Math.floor(i / N) - N / 2;
   return x * x + y * y < (N / 2) * (N / 2);
 });
 
-// 사진을 N×N 캔버스에 꽉 차게 그림. view = { x, y, zoom } 이동값은 범위를 넘지 않게 고쳐 줌
+// 사진이 캔버스에 꽉 차게 그리기. 너무 많이 끌면 빈 곳이 생기니까 범위를 제한
 export function drawPhoto(canvas, photo, view) {
   const scale = (N / Math.min(photo.width, photo.height)) * view.zoom;
   const w = photo.width * scale, h = photo.height * scale;
@@ -26,7 +26,7 @@ export function drawPhoto(canvas, photo, view) {
   ctx.drawImage(photo, (N - w) / 2 + view.x, (N - h) / 2 + view.y, w, h);
 }
 
-// 작게 줄였다가 다시 키우면 털 가닥은 뭉개지고 큰 얼룩만 남음
+// 작게 줄였다가 다시 키우면 털 가닥은 뭉개지고 큰 무늬만 남음
 function blurredPixels(canvas, detail) {
   const resize = (source, size) => {
     const out = document.createElement('canvas');
@@ -39,7 +39,7 @@ function blurredPixels(canvas, detail) {
   return resize(resize(canvas, detail), N).getContext('2d').getImageData(0, 0, N, N).data;
 }
 
-// RGB → Lab. 사람 눈에 비슷한 색일수록 숫자도 가까워짐
+// RGB -> Lab (눈에 비슷해 보이는 색이 숫자도 가깝게 나옴). 변환식은 정해진 공식
 function toLab(r, g, b) {
   const [R, G, B] = [r, g, b].map(v => {
     v /= 255;
@@ -52,10 +52,8 @@ function toLab(r, g, b) {
   return [(116 * Y - 16) * LIGHT_WEIGHT, 500 * (X - Y), 200 * (Y - Z)];
 }
 
-// 두 색이 얼마나 다른지 (Lab 공간의 거리)
 const colorGap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-// 가장 가까운 대표색의 번호
 function nearest(color, centers) {
   let best = 0, bestDist = Infinity;
   centers.forEach((center, k) => {
@@ -65,9 +63,9 @@ function nearest(color, centers) {
   return best;
 }
 
-// k-means: 배정하기 → 평균으로 옮기기를 10번 반복
+// k-means
 function findCenters(labs, count) {
-  // 시작점: 이미 고른 색들과 가장 다른 색을 하나씩 추가
+  // 처음 중심은 서로 가장 다른 색들로
   const centers = [labs[INSIDE[0]]];
   while (centers.length < count) {
     let far = INSIDE[0], farDist = -1;
@@ -78,8 +76,9 @@ function findCenters(labs, count) {
     centers.push(labs[far]);
   }
 
+  // 가까운 중심에 나눠 담고, 평균으로 중심 옮기기
   for (let round = 0; round < 10; round++) {
-    const sums = centers.map(() => [0, 0, 0, 0]);   // L합, a합, b합, 개수
+    const sums = centers.map(() => [0, 0, 0, 0]);   // L, a, b 합이랑 개수
     for (const i of INSIDE) {
       const s = sums[nearest(labs[i], centers)];
       s[0] += labs[i][0]; s[1] += labs[i][1]; s[2] += labs[i][2]; s[3]++;
@@ -91,7 +90,7 @@ function findCenters(labs, count) {
   return centers;
 }
 
-// 주변 5×5칸에서 가장 많은 번호로 바꿔 잡티를 없앰 (다수결)
+// 점처럼 튀는 것 없애기: 주변 5x5에서 제일 많은 번호로
 function cleanLabels(old) {
   return PIXELS.map(i => {
     const x = i % N, y = Math.floor(i / N);
@@ -103,19 +102,19 @@ function cleanLabels(old) {
   });
 }
 
-// 어두운 순서로 줄 세운 색에서 from~to 구간의 평균
+// colors는 어두운 순. from~to 구간만 평균
 function averageOf(colors, from, to) {
   const start = Math.floor(colors.length * from);
   const part = colors.slice(start, Math.max(start + 1, Math.ceil(colors.length * to)));
   return [0, 1, 2].map(ch => Math.round(part.reduce((sum, c) => sum + c[ch], 0) / part.length));
 }
 
-// 사진 캔버스 → { size, labels(픽셀마다 색 번호), palette(색마다 뿌리색·끝색) }
+// 결과: labels는 픽셀마다 몇 번 색인지, palette는 색마다 뿌리색과 끝색
 export function extractPattern(canvas, count, detail) {
   const px = blurredPixels(canvas, detail);
   const labs = PIXELS.map(i => toLab(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]));
 
-  const centers = [];   // 너무 비슷한 대표색은 버림
+  const centers = [];
   for (const c of findCenters(labs, count)) {
     if (centers.every(o => colorGap(o, c) > MERGE_DISTANCE)) centers.push(c);
   }
@@ -123,11 +122,11 @@ export function extractPattern(canvas, count, detail) {
   let labels = PIXELS.map(i => nearest(labs[i], centers));
   for (let round = 0; round < 3; round++) labels = cleanLabels(labels);
 
-  // 원 안에 실제로 남은 색만 0번부터 다시 번호를 매김
+  // 안 쓰이는 색이 생길 수 있어서 번호 다시 매기기
   const used = [...new Set(INSIDE.map(i => labels[i]))];
   labels = labels.map(k => Math.max(0, used.indexOf(k)));
 
-  // 얼룩마다 어두운 쪽은 뿌리 색, 밝은 쪽은 끝 색 (흐리기 전 사진에서 뽑음)
+  // 뿌리색은 어두운 쪽, 끝색은 밝은 쪽에서 (흐리기 전 원본 사용)
   const original = canvas.getContext('2d').getImageData(0, 0, N, N).data;
   const palette = used.map((_, k) => {
     const colors = INSIDE.filter(i => labels[i] === k)
@@ -139,7 +138,6 @@ export function extractPattern(canvas, count, detail) {
   return { size: N, labels, palette };
 }
 
-// 얼룩 지도를 그림으로 보여줌
 export function drawMap(canvas, { labels, palette }) {
   const ctx = canvas.getContext('2d');
   const out = ctx.createImageData(N, N);
@@ -147,10 +145,9 @@ export function drawMap(canvas, { labels, palette }) {
   ctx.putImageData(out, 0, 0);
 }
 
-// '#rrggbb' ↔ [r, g, b]
 export const toHex = rgb => '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('');
 
-// 색 하나를 직접 고른 색으로 바꿈. 뿌리색은 원래의 어두운 정도를 그대로 따라감
+// index번째 색을 hex로 바꾸기. 뿌리색은 원래 어두웠던 만큼 어둡게
 export function recolor(pattern, index, hex) {
   const tip = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   const sum = c => c[0] + c[1] + c[2];
@@ -160,5 +157,5 @@ export function recolor(pattern, index, hex) {
   return { ...pattern, palette: pattern.palette.map((c, i) => (i === index ? color : c)) };
 }
 
-// 단색: 1×1 지도에 색 하나 (처음엔 크림색)
+// 단색은 1x1짜리 무늬로 처리. 처음 색은 크림색
 export const solidPattern = () => ({ size: 1, labels: [0], palette: [{ root: [203, 183, 150], tip: [244, 228, 196] }] });

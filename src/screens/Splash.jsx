@@ -1,9 +1,9 @@
-import { t } from '../i18n.js';
 import { go } from '../App.jsx';
 import Planet from '../planet/Planet.jsx';
 import Screen from '../components/Screen.jsx';
 import Sprinkle from '../effects/Sprinkle.jsx';
 import './Splash.css';
+import { t } from '../i18n.js';
 
 export default function Splash() {
   return (

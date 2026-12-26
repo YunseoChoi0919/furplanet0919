@@ -1,16 +1,24 @@
-import { t } from '../i18n.js';
 import { useState } from 'react';
-// 상단 메뉴. 현재 화면의 버튼 뒤에 빛이 번진다
-const ITEMS = [['gallery', 'Galaxy'], ['my', 'MY'], ['create', ['털뭉치 행성 만들기', 'New Planet']]];
+import { t } from '../i18n.js';
 
 export default function NavBar({ active }) {
-  // 메뉴가 새로 그려져도 위성이 처음으로 돌아가지 않게, 시계를 기준으로 궤도(4초) 위의 위치를 정함
+  // 화면을 옮길 때마다 위성이 처음 자리로 돌아가서, 현재 시간으로 위치를 맞춰줌 (한 바퀴 4초)
   const [orbit] = useState(() => `-${Date.now() % 4000}ms`);
+
+  const link = (name, label, extra = '') => {
+    const isOn = active === name;
+    return (
+      <a href={`#${name}`} className={`${extra} ${isOn ? 'on' : ''}`.trim()} aria-current={isOn ? 'page' : undefined}>
+        {label}
+      </a>
+    );
+  };
+
   return (
     <nav className="topbar" style={{ '--orbit': orbit }}>
-      {ITEMS.map(([name, label]) => (
-        <a key={name} href={`#${name}`} className={[name === 'create' && 'make', active === name && 'on'].filter(Boolean).join(' ')} aria-current={active === name ? 'page' : undefined}>{Array.isArray(label) ? t(...label) : label}</a>
-      ))}
+      {link('gallery', 'Galaxy')}
+      {link('my', 'MY')}
+      {link('create', t('털뭉치 행성 만들기', 'New Planet'), 'make')}
     </nav>
   );
 }

@@ -1,22 +1,22 @@
-// 시작 화면: 털 행성 둘레를 강아지와 고양이가 걷는다
-// images/dog.svg, images/cat.svg 를 불러와 부위별로 움직인다 (동작 값은 atc_sorok 기준)
+// 털 행성 둘레를 걷는 강아지와 고양이
+// svg를 불러와서 다리, 꼬리, 귀를 따로 움직임 (움직임 값은 atc_sorok에서 가져옴)
 const { sin, cos, PI } = Math;
 const NS = 'http://www.w3.org/2000/svg';
-const R = 128; // 행성 반지름 (장면 크기 400x400 기준)
+const R = 128;   // 행성 반지름 (전체 400x400)
 const deg = r => r * 180 / PI;
-const NEON_COLOR = '#EDE8DC';  // p5의 color(332, 58, 91)
-const NEON_BLURS = [5, 3, 5]; // 넓은 빛 → 중간 빛 → 선명한 테두리
-const NEON_OPACITY = 0.3; // 빛의 투명도 (0 = 안 보임, 1 = 진하게)
+const NEON_COLOR = '#EDE8DC';
+const NEON_BLURS = [5, 3, 5];
+const NEON_OPACITY = 0.3;   // 빛 진하기
 
-// 행성을 두른 가는 타원 (rx: 가로 반지름, ry: 세로 반지름, tilt: 기울기)
+// 행성 고리
 const RING = { rx: 188, ry: 52, tilt: -16, color: '#EDE8DC', width: 1, opacity: 0.55 };
 
 const PETS = [
   {
     src: 'images/dog.svg',
     footX: 195, footY: 73, size: 1 / 145, start: 0,
-    orbit: 0.24,     // 행성을 도는 속도 (라디안/초)
-    stepSpeed: 2,  // 다리를 움직이는 속도
+    orbit: 0.24,     // 도는 속도
+    stepSpeed: 2,    // 다리 속도
     rig: rigDog,
   },
   {
@@ -28,7 +28,8 @@ const PETS = [
   },
 ];
 
-// ── SVG 경로를 절대좌표로 바꾸기 (몸통에 붙은 다리·꼬리를 움직이기 위해) ──
+// 몸통이랑 붙어 있는 다리, 꼬리를 움직이려면 path 점을 직접 옮겨야 해서
+// 먼저 path를 절대좌표로 풀어줌
 function parsePath(d) {
   const tokens = d.match(/[a-z]|-?(?:\d*\.\d+|\d+)/gi);
   const out = [];
@@ -54,7 +55,7 @@ function parsePath(d) {
   return out;
 }
 
-// 영역(test)에 든 점만 축(px, py)을 중심으로 돌리는 함수를 만든다
+// test에 걸리는 점만 (px, py) 기준으로 회전
 function bender(path) {
   const segs = parsePath(path.getAttribute('d'));
   return joints => path.setAttribute('d', segs.map(([type, pts]) => type + pts.map(([x, y]) => {
@@ -65,14 +66,14 @@ function bender(path) {
   }).join(' ')).join(''));
 }
 
-// 원래 transform 뒤에 회전을 덧붙이는 함수를 만든다
+// 원래 transform은 두고 회전만 덧붙임
 function turner(el) {
   const base = el.getAttribute('transform') || '';
   return (...rots) => el.setAttribute('transform',
     base + rots.map(([a, x, y]) => ` rotate(${deg(a)} ${x} ${y})`).join(''));
 }
 
-// ── 부위 연결: 순서는 SVG 파일 안의 도형 순서 ──
+// parts 순서 = svg 파일에 도형이 적힌 순서
 function rigDog(parts) {
   const [backEar, frontLeg, backLeg, head, frontEar] = parts.map(turner);
   const body = bender(parts[5]);
@@ -112,7 +113,7 @@ const make = (tag, attrs) => {
   return el;
 };
 
-// p5 네온 코드처럼 흐림이 다른 그림자를 두 번씩 겹친다
+// 네온 효과: 흐림 정도가 다른 그림자를 겹침
 function neonFilter() {
   const filter = make('filter', { id: 'neon', x: '-100%', y: '-150%', width: '300%', height: '400%' });
   const merge = make('feMerge', {});
@@ -139,7 +140,7 @@ function ringHalf(sweep) {
 async function loadPet(pet) {
   const text = await (await fetch(pet.src)).text();
   const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
-  // 두 파일의 클래스 이름이 같아 섞이므로, 색을 도형에 직접 넣는다
+  // 두 svg의 class 이름이 겹쳐서 색이 섞임 -> 색을 도형에 바로 넣기
   for (const [, cls, color] of doc.querySelector('style').textContent.matchAll(/\.([\w-]+)\s*\{\s*fill:\s*([^;]+);/g)) {
     doc.querySelectorAll(`.${cls}`).forEach(el => { el.setAttribute('fill', color); el.removeAttribute('class'); });
   }
@@ -148,17 +149,16 @@ async function loadPet(pet) {
   return { ...pet, group, step: pet.rig(parts) };
 }
 
-// 반환값: 화면을 벗어날 때 부르는 정리 함수
+// 돌려주는 함수를 부르면 애니메이션 정지
 export function initPlanet(holder) {
   let frame, stopped = false;
 
   Promise.all(PETS.map(loadPet)).then(pets => {
     if (stopped) return;
     const scene = make('svg', { viewBox: '-200 -200 400 400', width: '100%', height: '100%' });
-    const d = R * 2.24; // 이미지의 투명 여백만큼 키움
-    // 궤도 타원: 위쪽 절반은 행성 뒤, 아래쪽 절반은 행성 앞에 그려 감싸는 느낌을 준다
+    const d = R * 2.24;   // fur-ball.png에 여백이 있어서 조금 크게
+    // 고리 뒤쪽 절반 -> 행성 -> 앞쪽 절반 순서로 그려야 감싼 것처럼 보임
     scene.append(ringHalf(0), make('image', { href: 'images/fur-ball.png', x: -d / 2, y: -d / 2, width: d, height: d }), ringHalf(1), ...pets.map(p => p.group));
-    // 강아지·고양이 네온 빛
     scene.prepend(neonFilter());
     for (const p of pets) p.group.setAttribute('filter', 'url(#neon)');
     holder.append(scene);

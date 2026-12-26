@@ -1,7 +1,7 @@
-// 만들기 화면의 털뭉치. fur.html(fur.js)을 끼워 넣어 바로 쓰다듬을 수 있고, 뽑은 무늬를 보내 입힘
+// 만들기 화면의 미리보기. fur.html을 iframe으로 넣고 설정값을 보내줌
 import { useEffect, useRef } from 'react';
 
-// 털 위에서의 마우스·손가락 위치를 앱 화면의 별가루(StarDust)에 알려 줌
+// iframe 안의 마우스 위치는 바깥에서 모르니까, 별가루가 따라오도록 알려줌
 function relayPointer(el) {
   const tell = point => {
     const box = el.getBoundingClientRect();
@@ -28,7 +28,7 @@ export default function PatternPreview({ pattern, shape, seed, title }) {
       if (e.source !== frame.current?.contentWindow || e.data?.type !== 'fur-ready') return;
       ready.current = true;
       relayPointer(frame.current);
-      send();   // 준비되기 전에 고른 값이 있을 수 있으므로 보냄
+      send();   // 로딩 중에 바꾼 값이 있을 수 있음
     };
     addEventListener('message', receive);
     return () => removeEventListener('message', receive);

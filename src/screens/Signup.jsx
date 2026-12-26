@@ -1,8 +1,8 @@
-import { t } from '../i18n.js';
 import { useState } from 'react';
 import Screen from '../components/Screen.jsx';
 import { go } from '../App.jsx';
 import { signup } from '../auth.js';
+import { t } from '../i18n.js';
 
 export default function Signup() {
   const [id, setId] = useState('');

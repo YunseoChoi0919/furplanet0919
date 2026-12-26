@@ -1,10 +1,10 @@
-/* 화면 요소의 모양. 배경과 색 변수는 theme.css */
+/* 색이랑 배경은 theme.css */
 * { box-sizing: border-box; }
-/* 끝에서 더 당겨도 화면이 튕기지 않게 (바깥의 단색 배경이 드러나는 것을 막음) */
+/* 끝에서 당겼을 때 검은 배경이 보여서 */
 html, body { overscroll-behavior: none; }
 html { background: #131219; }
 body { margin: 0; font-family: 'Heejoy', 'Jua', sans-serif; background: #131219; color: var(--cream); }
-/* 폰 사이즈 프레임: 큰 화면에서도 최대 480px 중앙 정렬 */
+/* 컴퓨터에서도 폰 크기로 */
 #app { max-width: 480px; min-height: 100vh; margin: 0 auto; position: relative; }
 .screen { display: flex; min-height: 100vh; padding: 20px; flex-direction: column; }
 h1, h2 { font-weight: 400; letter-spacing: .04em; text-shadow: var(--glow); }
@@ -18,7 +18,7 @@ h2 { margin: 0 0 12px; font-size: 1.8rem; }
 .mini-planet.rolling { animation: roll 6s linear infinite; }
 @keyframes roll { to { transform: rotate(360deg); } }
 
-/* 버튼: 글자만. 주요 버튼은 더 크게 */
+/* 버튼 */
 button, .btn { font: inherit; font-size: 1.1rem; padding: 10px 14px; border: none; background: none; cursor: pointer; text-align: center; text-decoration: none; color: var(--cream); display: block; transition: transform .1s, opacity .1s; }
 button:hover, .btn:hover { opacity: .7; }
 button:active, .btn:active { transform: translateY(3px); }
@@ -26,7 +26,7 @@ button.primary { font-size: 1.35rem; padding: 16px; }
 .full { width: 100%; }
 .link { opacity: .65; font-size: 1rem; }
 
-/* 입력칸: 꼬불꼬불한 밑줄 (물결 한 칸짜리 SVG를 가로로 반복) */
+/* 입력칸 꼬불꼬불 밑줄 */
 input { font: inherit; font-size: 1.15rem; width: 180px; align-self: center; padding: 12px 4px 16px; margin-bottom: 4px; border: none; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5 Q5 0 10 5 T20 5' fill='none' stroke='%23b3a9c4' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x left bottom; color: var(--cream); text-align: center; }
 input::placeholder { color: var(--lavender); opacity: .7; }
 input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5 Q5 0 10 5 T20 5' fill='none' stroke='%23d9a596' stroke-width='1.5'/%3E%3C/svg%3E"); }
@@ -53,7 +53,7 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 .topbar a::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 999px; background: radial-gradient(ellipse, rgba(217, 165, 150, .75), rgba(179, 169, 196, .35) 55%, transparent 75%); filter: blur(7px); opacity: 0; transition: opacity .25s; }
 .topbar a.on::before, .topbar a:active::before { opacity: 1; }
 .topbar a.on { text-shadow: var(--glow); }
-/* 우주 속 행성들: 흩어진 자리(Gallery.jsx)에서 각자 다른 속도로 떠다님 */
+/* 갤러리 행성 (위치는 Gallery.jsx에서 계산) */
 .space { position: relative; margin-top: 8px; }
 .planet-card { position: absolute; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; animation: drift-planet var(--time) ease-in-out var(--delay) infinite alternate; transition: scale .25s; }
 .planet-card:hover, .planet-card:active { scale: 1.08; }
@@ -122,7 +122,7 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
   .screen { min-height: 100%; }
 }
 
-/* Galaxy 주위를 도는 작은 위성. 좌우·위아래 움직임을 반 박자 어긋나게 겹쳐 타원 궤도를 만들고, 위쪽을 지날 때는 글자 뒤로 */
+/* Galaxy 옆 위성. 좌우랑 위아래를 어긋나게 움직이면 타원이 됨. 위로 갈 땐 글자 뒤로 */
 .topbar a:first-child::after { content: ''; position: absolute; width: 5.5px; height: 5.5px; margin: -2.75px; border-radius: 50%; background: #fff1bd; box-shadow: 0 0 5px 1.5px rgba(255, 222, 135, .85); pointer-events: none;
   animation: moon-x 2s ease-in-out var(--orbit, 0s) infinite alternate, moon-y 2s ease-in-out calc(var(--orbit, 0s) - 1s) infinite alternate, moon-size 2s ease-in-out calc(var(--orbit, 0s) - 1s) infinite alternate, moon-depth 4s step-end var(--orbit, 0s) infinite; }
 @keyframes moon-x { from { left: 4%; } to { left: 96%; } }
@@ -138,7 +138,6 @@ input:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xm
 
 /* 만들기 화면: 털 행성 우상단의 reset */
 .preview { position: relative; }
-/* edit 위성 버튼과 같은 모양: 작은 원, 은은한 빛, 둥실둥실 */
 .screen .preview .reset { position: absolute; top: 4px; right: 6px; z-index: 2; width: 36px; height: 36px; min-height: 0; margin: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: #2d2a3a; color: var(--cream); font: inherit; font-size: .8rem; box-shadow: var(--glow); cursor: pointer; animation: orbit-bob 3s ease-in-out infinite alternate; }
 .screen .preview .reset::after { content: ''; position: absolute; inset: -6px; } /* 작아도 누르기 쉽게 */
 @media (prefers-reduced-motion: reduce) { .screen .preview .reset { animation: none; } }

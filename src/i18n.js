@@ -1,7 +1,7 @@
-// 언어 전환(한국어/영어). 화면 글자는 t('한국어', 'English')로 씀
+// 한/영 전환. 화면에 보이는 글자는 t('한국어', 'English')로 쓴다
 import { useSyncExternalStore } from 'react';
 
-const KEY = 'furLang';                 // public/fur.js도 같은 이름을 씀
+const KEY = 'furLang';   // public/fur.js에서도 같은 키를 씀
 let lang = localStorage.getItem(KEY) === 'en' ? 'en' : 'ko';
 document.documentElement.lang = lang;
 const listeners = new Set();
@@ -15,6 +15,6 @@ export function toggleLang() {
   listeners.forEach(notify => notify());
 }
 
-// App에서 한 번 부르면, 언어가 바뀔 때 화면 전체가 다시 그려짐 (입력하던 내용은 유지)
+// App에서 부르면 언어를 바꿀 때 화면이 다시 그려짐
 const subscribe = notify => { listeners.add(notify); return () => listeners.delete(notify); };
 export const useLang = () => useSyncExternalStore(subscribe, () => lang);

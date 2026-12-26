@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 
-// fur.js가 그린 털뭉치의 정지 그림. 숨긴 iframe 하나가 저장값마다 한 장씩 그려 주고, 같은 값은 재사용
-const cache = new Map();     // 저장값(문자열) → 그림을 돌려주는 Promise
-const waiting = new Map();   // 요청 번호 → resolve
+// 갤러리에 보이는 털뭉치 그림.
+// 화면 밖에 숨긴 iframe(fur.html?thumb) 하나한테 그려달라고 해서 이미지로 받아온다
+const cache = new Map();     // 한 번 그린 건 다시 안 그림
+const waiting = new Map();   // 그림을 기다리는 요청들
 let ready, lastId = 0;
 
 function openPainter() {

@@ -1,9 +1,8 @@
-import { t } from '../i18n.js';
 import { useEffect, useRef, useState } from 'react';
 import { saveFur, updateFur } from '../furs.js';
+import { t } from '../i18n.js';
 
-// 저장 팝업: 이름 입력 + 공개/비공개
-// fur를 주면 그 털뭉치를 수정, 없으면 새로 저장
+// 저장 팝업. fur가 있으면 수정, 없으면 새로 저장
 export default function SaveDialog({ user, fur, settings, onClose, onSaved }) {
   const ref = useRef(null);
   const [name, setName] = useState(fur?.name ?? '');
@@ -12,8 +11,7 @@ export default function SaveDialog({ user, fur, settings, onClose, onSaved }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog.open) dialog.showModal();
+    if (!ref.current.open) ref.current.showModal();
   }, []);
 
   const submit = async e => {
@@ -22,7 +20,8 @@ export default function SaveDialog({ user, fur, settings, onClose, onSaved }) {
     setBusy(true);
     try {
       const values = { name: name.trim(), isPublic, settings };
-      await (fur ? updateFur(fur.id, values) : saveFur(values));
+      if (fur) await updateFur(fur.id, values);
+      else await saveFur(values);
       onSaved(isPublic);
     } catch (error) {
       console.error(error);

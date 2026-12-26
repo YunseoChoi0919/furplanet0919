@@ -1,21 +1,21 @@
-import { t } from '../i18n.js';
-// 사진 올리기 → 위치 맞추기 → 색과 얼룩 지도 보여주기
+// 사진 올리기, 위치 맞추기, 색 고치기
 import { useEffect, useRef, useState } from 'react';
 import { N, MAX_COLORS, drawPhoto, drawMap, extractPattern, toHex, recolor, solidPattern } from './colorPattern.js';
 import './PhotoPattern.css';
+import { t } from '../i18n.js';
 
-const DETAIL = 52; // 무늬 세밀함: 8~64 중 80% 지점으로 고정
+const DETAIL = 52;   // 무늬를 얼마나 자세히 볼지 (8~64)
 
 export default function PhotoPattern({ pattern, onChange }) {
   const photoRef = useRef(null), mapRef = useRef(null), fileRef = useRef(null);
   const view = useRef({ x: 0, y: 0, zoom: 1 });
   const [photo, setPhoto] = useState(null);
   const [zoom, setZoom] = useState(1);
-  const [count, setCount] = useState(4);       // 최대 색 개수
-  const [moved, setMoved] = useState(0);       // 사진을 끌 때마다 증가
+  const [count, setCount] = useState(4);   // 색 개수
+  const [moved, setMoved] = useState(0);   // 사진을 끌면 올라감
   const [error, setError] = useState('');
 
-  // 값이 바뀌면 사진을 다시 그리고, 잠깐 멈추면 색을 다시 뽑음
+  // 사진은 바로 다시 그리고, 색 뽑기는 조작이 멈추면 (0.2초)
   useEffect(() => {
     if (!photo) return;
     view.current.zoom = zoom;
@@ -26,7 +26,7 @@ export default function PhotoPattern({ pattern, onChange }) {
     return () => clearTimeout(timer);
   }, [photo, zoom, count, moved]);
 
-  // 무늬나 색이 바뀌면 얼룩 지도를 다시 그림 (저장된 무늬는 크기가 달라 지도를 그리지 않음)
+  // 저장해뒀던 무늬는 크기가 달라서 지도를 안 그림
   useEffect(() => {
     if (pattern?.size === N) drawMap(mapRef.current, pattern);
   }, [pattern]);
@@ -56,17 +56,16 @@ export default function PhotoPattern({ pattern, onChange }) {
     onChange(null);
   };
 
-  // 단색: 사진은 치우고 한 가지 색으로
   const paintSolid = () => {
     const solid = solidPattern();
-    if (pattern?.palette.length === 1) solid.palette = pattern.palette;   // 이미 한 가지 색이면 그 색 유지
+    if (pattern?.palette.length === 1) solid.palette = pattern.palette;   // 이미 단색이면 색 유지
     clear();
     onChange(solid);
   };
 
   const drag = e => {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-    const ratio = N / e.currentTarget.clientWidth;   // 화면 크기 → 캔버스 128px
+    const ratio = N / e.currentTarget.clientWidth;   // 화면 px -> 캔버스 px
     view.current.x += e.movementX * ratio;
     view.current.y += e.movementY * ratio;
     setMoved(m => m + 1);
@@ -81,7 +80,6 @@ export default function PhotoPattern({ pattern, onChange }) {
 
   return (
     <div className="pattern">
-      {/* 색을 정하는 두 가지 방법: 같은 모양의 버튼으로 나란히 */}
       <div className="pattern-choices">
         <label className="pattern-choice">
           {photo ? t('다른 사진 고르기', 'Choose another photo') : t('사진으로 무늬 만들기', 'Pattern from photo')}
@@ -105,8 +103,8 @@ export default function PhotoPattern({ pattern, onChange }) {
         </div>
       </div>
 
-      {/* 색 동그라미를 누르면 직접 다른 색을 고를 수 있음. 사진을 다시 맞추면 사진 색으로 돌아감 */}
-        {pattern && (
+      {/* 여기서 고친 색은 사진을 다시 움직이면 원래대로 돌아감 */}
+      {pattern && (
         <>
           <div className="pattern-colors">
             {pattern.palette.map((color, i) => (

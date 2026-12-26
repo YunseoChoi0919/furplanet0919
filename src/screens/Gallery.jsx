@@ -1,4 +1,3 @@
-import { t } from '../i18n.js';
 import { useEffect, useState } from 'react';
 import Screen from '../components/Screen.jsx';
 import { getUser, logout } from '../auth.js';
@@ -6,40 +5,58 @@ import { listFurs } from '../furs.js';
 import { seedOf } from '../pattern/packSettings.js';
 import FurImage from '../components/FurImage.jsx';
 import { go } from '../App.jsx';
+import { t } from '../i18n.js';
 
-// onlyMine이 false면 공개 털뭉치 전체, true(MY)면 내가 만든 것 전부
-// 행성들을 흩뿌리기: 크기는 제각각, 자리는 겹치지 않는 빈 곳을 찾아 정함.
-// 크기와 궤도는 털뭉치 번호로 정해지고, 자리는 섞인 순서에 따라 달라짐. 좌표는 폭 440 기준
+// 행성 배치에 쓰는 값 (가로 440 기준)
 const WIDTH = 440;
-const LABEL = 24; // 이름이 차지하는 높이
-const GAP = 56;   // 행성 사이의 최소 여백 (키우면 더 널찍해짐)
+const LABEL = 24;   // 이름 자리
+const GAP = 56;     // 행성끼리 최소 간격
 
+// 털뭉치 번호로 정해지는 랜덤. 같은 털뭉치는 항상 같은 크기가 나옴
+function makeRandom(id) {
+  let n = 0;
+  return (min, max) => {
+    n++;
+    const x = Math.abs(Math.sin(id * 12.9898 + n * 78.233)) * 43758.5453;
+    return min + (x % 1) * (max - min);
+  };
+}
+
+function overlaps(x, y, size, placed) {
+  return placed.some(other => {
+    const dx = (x + size / 2) - (other.x + other.size / 2);
+    const dy = (y + size / 2) - (other.y + other.size / 2);
+    return Math.hypot(dx, dy) < (size + other.size) / 2 + GAP;
+  });
+}
+
+// 위에서부터 겹치지 않게 하나씩 놓기
 function scatter(furs) {
   const placed = [];
-  let previousTop = -50; // 첫 행성은 위쪽에서 시작
+  let previousTop = -50;
+
   for (const fur of furs) {
-    let n = 0;
-    const rand = (min, max) => min + (Math.abs(Math.sin(fur.id * 12.9898 + ++n * 78.233)) * 43758.5453 % 1) * (max - min);
-    const size = 70 + rand(0, 1) ** 1.3 * 160; // 70~230, 작은 행성이 조금 더 많게
+    const rand = makeRandom(fur.id);
+    const size = 70 + rand(0, 1) ** 1.3 * 160;   // 70~230px
     let best;
-    // 가로 위치 후보를 여러 개 뽑아, 겹치지 않고 가장 위쪽인 자리를 고름
+
+    // 가로 위치를 14번 뽑아보고 제일 위에 들어가는 곳을 고름
     for (let k = 0; k < 14; k++) {
       const x = rand(0, WIDTH - size);
       let y = previousTop + rand(60, 140);
-      const hits = () => placed.some(o => {
-        const dx = (x + size / 2) - (o.x + o.size / 2), dy = (y + size / 2) - (o.y + o.size / 2);
-        return Math.hypot(dx, dy) < (size + o.size) * 0.5 + GAP;
-      });
-      while (hits()) y += 8;
+      while (overlaps(x, y, size, placed)) y += 8;
+
       const score = y + rand(0, 45);
       if (!best || score < best.score) best = { x, y, score };
     }
+
     previousTop = best.y;
     placed.push({
       fur, size, x: best.x, y: best.y,
       time: rand(4, 7), delay: -rand(0, 6), tilt: rand(-22, 22),
     });
   }
+
   const height = Math.max(0, ...placed.map(o => o.y + o.size + LABEL)) + 24;
   return { placed, height };
 }
@@ -53,7 +70,7 @@ function shuffle(items) {
   return out;
 }
 
-// 쓰다듬기 화면(fur.html)에 넘길 값
+// 쓰다듬는 화면(fur.html)은 따로 된 페이지라 sessionStorage로 넘겨줌
 function remember(f) {
   sessionStorage.setItem(`furSettings:${f.id}`, JSON.stringify(f.settings ?? {}));
   sessionStorage.setItem(`furName:${f.id}`, f.name);
@@ -61,24 +78,32 @@ function remember(f) {
   sessionStorage.setItem(`furMine:${f.id}`, f.is_mine ? '1' : '');
 }
 
+// onlyMine이면 MY 화면
 export default function Gallery({ onlyMine }) {
-  const user = getUser(); // 없으면 구경 모드
-  const [furs, setFurs] = useState(null); // null이면 불러오는 중
+  const user = getUser();
+  const [furs, setFurs] = useState(null);   // null = 불러오는 중
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
     listFurs()
-      .then(data => alive && setFurs(shuffle(data).map(f => ({ ...f, settings: { ...f.settings, seed: seedOf(f) } })))) // 들어올 때마다 순서를 섞음
+      .then(data => {
+        if (!alive) return;
+        const withSeed = shuffle(data).map(f => ({ ...f, settings: { ...f.settings, seed: seedOf(f) } }));
+        setFurs(withSeed);   // 들어올 때마다 순서가 바뀜
+      })
       .catch(error => { console.error(error); if (alive) setFailed(true); });
     return () => { alive = false; };
   }, []);
 
   const list = furs?.filter(f => onlyMine ? f.is_mine : f.is_public) ?? [];
   const { placed, height } = scatter(list);
-  const status = failed ? t('갤러리를 불러오지 못했어요', 'Could not load the galaxy')
-    : !furs ? t('털뭉치를 찾는 중…', 'Looking for fur planets…')
-    : list.length === 0 ? (onlyMine ? t('아직 만든 털뭉치가 없어요', 'You have no fur planets yet') : t('아직 털뭉치가 없어요', 'No fur planets yet')) : '';
+
+  let status = '';
+  if (failed) status = t('갤러리를 불러오지 못했어요', 'Could not load the galaxy');
+  else if (!furs) status = t('털뭉치를 찾는 중…', 'Looking for fur planets…');
+  else if (list.length === 0 && onlyMine) status = t('아직 만든 털뭉치가 없어요', 'You have no fur planets yet');
+  else if (list.length === 0) status = t('아직 털뭉치가 없어요', 'No fur planets yet');
 
   return (
     <Screen active={onlyMine ? 'my' : 'gallery'}>
@@ -96,7 +121,6 @@ export default function Gallery({ onlyMine }) {
             <a className="open" href={`fur.html?id=${f.id}`} onClick={() => remember(f)} aria-label={f.name}>
               <div className="thumb"><FurImage settings={f.settings} /></div>
             </a>
-            {/* 이름. MY에서는 바로 옆에 edit 위성 */}
             <div className="title">
               <a className="meta" href={`fur.html?id=${f.id}`} onClick={() => remember(f)}>{f.name}</a>
               {onlyMine && <a className="moon" href={`#edit-${f.id}`} aria-label={t(`${f.name} 수정`, `Edit ${f.name}`)}>edit</a>}

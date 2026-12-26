@@ -1,4 +1,4 @@
-// 털뭉치 저장·불러오기. 함수 정의는 supabase_furs.sql
+// 털뭉치 저장, 불러오기 (DB 함수는 supabase_furs.sql)
 import { supabase } from './supabase.js';
 import { getUser } from './auth.js';
 
