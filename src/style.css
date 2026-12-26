@@ -1,6 +1,6 @@
 /* 색이랑 배경은 theme.css */
 * { box-sizing: border-box; }
-/* 끝에서 당겼을 때 검은 배경이 보여서 */
+/* 끝에서 당겼을 때 보이는 검은 화면 제거 */
 html, body { overscroll-behavior: none; }
 html { background: #131219; }
 body { margin: 0; font-family: 'Heejoy', 'Jua', sans-serif; background: #131219; color: var(--cream); }
